@@ -56,6 +56,14 @@ let legacyMode = readLegacyModeFlag();
 
 const emailFor = (user) => `${user.toLowerCase()}@${AUTH_EMAIL_DOMAIN}`;
 
+/**
+ * Firebase Auth вимагає мінімум 6 символів. Старі паролі з 4–5 символів
+ * детерміновано доповнюємо, щоб такі акаунти теж переносились у Firebase Auth.
+ * Паролі від 6 символів передаються без змін.
+ */
+const SHORT_PASSWORD_SUFFIX = "::uniquestone";
+const authPassword = (pass) => (pass.length >= 6 ? pass : pass + SHORT_PASSWORD_SUFFIX);
+
 export async function sha256(text) {
     const buf = new TextEncoder().encode(text);
     const hash = await crypto.subtle.digest("SHA-256", buf);
@@ -145,7 +153,7 @@ async function linkProfile(user, uid) {
 
 async function firebaseLogin(user, pass) {
     try {
-        const cred = await signInWithEmailAndPassword(auth, emailFor(user), pass);
+        const cred = await signInWithEmailAndPassword(auth, emailFor(user), authPassword(pass));
         try {
             return await linkProfile(user, cred.user.uid);
         } catch (err) {
@@ -164,7 +172,7 @@ async function firebaseLogin(user, pass) {
     const hash = await sha256(pass);
     if (!(await legacyHashMatches(user, hash))) throw new AuthError("toast_wrong_creds");
     try {
-        const cred = await createUserWithEmailAndPassword(auth, emailFor(user), pass);
+        const cred = await createUserWithEmailAndPassword(auth, emailFor(user), authPassword(pass));
         return await linkProfile(user, cred.user.uid);
     } catch (err) {
         // Короткий старий пароль або вимкнений провайдер — входимо по-старому.
@@ -238,7 +246,7 @@ export async function changePassword(user, oldPass, newPass) {
     const current = auth.currentUser;
     if (current) {
         try {
-            await reauthenticateWithCredential(current, EmailAuthProvider.credential(current.email, oldPass));
+            await reauthenticateWithCredential(current, EmailAuthProvider.credential(current.email, authPassword(oldPass)));
         } catch (err) {
             if (BAD_CREDENTIALS.has(err.code)) throw new AuthError("toast_wrong_old_pass");
             throw err;
@@ -297,7 +305,9 @@ export async function tryAutoLogin() {
 
         const user = storageGet(LEGACY_USER_KEY);
         const hash = storageGet(LEGACY_HASH_KEY);
-        if (user && hash && USERNAME_REGEX.test(user) && await legacyHashMatches(user, hash)) return user;
+        // Стару сесію без Firebase Auth тримаємо лише коли Auth вимкнений у проєкті;
+        // інакше просимо увійти ще раз — тоді акаунт перенесеться в Firebase Auth.
+        if (legacyMode && user && hash && USERNAME_REGEX.test(user) && await legacyHashMatches(user, hash)) return user;
         clearLegacySession();
     } catch (err) {
         console.error("Auto-login error:", err);

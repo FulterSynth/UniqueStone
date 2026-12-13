@@ -144,6 +144,7 @@ const STRINGS = {
         toast_stone_deleted: "Камінь видалено з інвентарю",
         toast_offline: "Немає з'єднання з сервером",
         toast_too_many: "Забагато спроб. Спробуйте трохи пізніше.",
+        toast_permission: "Немає доступу до бази. Вийдіть з акаунта та увійдіть знову.",
         aria_lang: "Змінити мову", aria_settings: "Налаштування",
         aria_logout: "Вийти", aria_profile: "Мій профіль"
     },
@@ -266,6 +267,7 @@ const STRINGS = {
         toast_stone_deleted: "Stone deleted from inventory",
         toast_offline: "No connection to the server",
         toast_too_many: "Too many attempts. Please try again later.",
+        toast_permission: "No access to the database. Log out and log in again.",
         aria_lang: "Change language", aria_settings: "Settings",
         aria_logout: "Log out", aria_profile: "My profile"
     }
