@@ -1,0 +1,76 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "admins": {
+      ".read": "auth != null",
+      ".write": false
+    },
+
+    "uids": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid && !data.exists()",
+        ".validate": "newData.isString() && newData.parent().parent().child('users').child(newData.val()).child('uid').val() === auth.uid"
+      }
+    },
+
+    "users": {
+      "$name": {
+        ".write": "auth != null && ((data.exists() && data.child('uid').val() === auth.uid) || (!data.exists() && newData.child('uid').val() === auth.uid))",
+        ".validate": "$name.matches(/^[a-zA-Z0-9_-]{3,20}$/)",
+
+        "uid": {
+          ".read": "auth != null",
+          ".validate": "newData.val() === auth.uid"
+        },
+        "createdAt": {
+          ".read": "auth != null",
+          ".validate": "newData.isNumber() && (!data.exists() || data.val() === newData.val())"
+        },
+        "lastOnline": {
+          ".read": "auth != null",
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        },
+        "lastDig": {
+          ".read": "auth != null",
+          ".validate": "newData.isNumber() && (newData.val() === now || (!data.exists() && newData.val() === 0) || root.child('admins').child(auth.uid).val() === true)"
+        },
+        "activeStone": {
+          ".read": "auth != null",
+          ".validate": "newData.isString() && newData.parent().child('inventory').child(newData.val()).exists()"
+        },
+        "inventory": {
+          ".read": "auth != null",
+          "$stoneId": {
+            ".validate": "!data.exists() && newData.hasChildren(['rarity', 'pattern', 'primaryColor']) && (root.child('admins').child(auth.uid).val() === true || (newData.parent().parent().child('lastDig').val() === now && (!data.parent().parent().child('lastDig').exists() || data.parent().parent().child('lastDig').val() + 43200000 <= now)))"
+          }
+        },
+        "password": {
+          ".read": false
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+
+    "chat": {
+      "messages": {
+        ".read": "auth != null",
+        ".write": "root.child('admins').child(auth.uid).val() === true",
+        "$msgId": {
+          ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid && root.child('uids').child(auth.uid).val() === newData.child('author').val()) || (data.exists() && newData.exists() && data.child('uid').val() === auth.uid))",
+          ".validate": "newData.hasChildren(['author', 'text', 'time', 'uid'])",
+          "author": { ".validate": "newData.isString() && (!data.exists() || data.val() === newData.val())" },
+          "uid": { ".validate": "!data.exists() || data.val() === newData.val()" },
+          "text": { ".validate": "newData.isString() && newData.val().length <= 500" },
+          "time": { ".validate": "newData.isNumber() && (newData.val() === now || data.val() === newData.val())" },
+          "deleted": { ".validate": "newData.val() === true" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}
