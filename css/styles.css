@@ -1559,3 +1559,8 @@ body.modal-open .bottom-nav { pointer-events: none; }
         transition-duration: 0.01ms !important;
     }
 }
+
+/* Перламутр у великих прев'ю трохи прозорий, щоб було видно базу каменю */
+.stone-preview .pattern-nacre,
+.stone-big-preview .pattern-nacre,
+.mini-preview .pattern-nacre { opacity: 0.8; }
