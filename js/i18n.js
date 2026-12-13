@@ -145,6 +145,9 @@ const STRINGS = {
         toast_offline: "Немає з'єднання з сервером",
         toast_too_many: "Забагато спроб. Спробуйте трохи пізніше.",
         toast_permission: "Немає доступу до бази. Вийдіть з акаунта та увійдіть знову.",
+        toast_db_timeout: "База даних не відповідає. Перевірте, що Realtime Database створена в Firebase.",
+        toast_rules_denied: "Правила бази не дозволяють вхід. Опублікуйте database.rules.json у Firebase.",
+        toast_auth_disabled: "Вхід вимкнено: увімкніть Email/Password у Firebase Authentication.",
         aria_lang: "Змінити мову", aria_settings: "Налаштування",
         aria_logout: "Вийти", aria_profile: "Мій профіль"
     },
@@ -268,6 +271,9 @@ const STRINGS = {
         toast_offline: "No connection to the server",
         toast_too_many: "Too many attempts. Please try again later.",
         toast_permission: "No access to the database. Log out and log in again.",
+        toast_db_timeout: "The database is not responding. Check that Realtime Database is created in Firebase.",
+        toast_rules_denied: "Database rules block sign-in. Publish database.rules.json in Firebase.",
+        toast_auth_disabled: "Sign-in is disabled: enable Email/Password in Firebase Authentication.",
         aria_lang: "Change language", aria_settings: "Settings",
         aria_logout: "Log out", aria_profile: "My profile"
     }

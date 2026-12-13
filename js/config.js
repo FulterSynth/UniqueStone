@@ -2,7 +2,7 @@
    КОНФІГУРАЦІЯ
    Версію треба міняти ОДНОЧАСНО тут і в index.html (meta name="version").
    ========================================================================== */
-export const APP_VERSION = "1.4.2";
+export const APP_VERSION = "1.4.3";
 
 export const DIG_COOLDOWN_MS = 12 * 60 * 60 * 1000;
 export const USERNAME_REGEX = /^[a-zA-Z0-9_-]{3,20}$/;
