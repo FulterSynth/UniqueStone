@@ -85,6 +85,12 @@ function readLegacyModeFlag() {
     return storageGet(LEGACY_MODE_KEY) === "1";
 }
 
+/** Firebase Auth відповів, тобто провайдер увімкнено — скидаємо режим сумісності. */
+function disableLegacyMode() {
+    legacyMode = false;
+    storageRemove(LEGACY_MODE_KEY);
+}
+
 function enableLegacyMode() {
     legacyMode = true;
     storageSet(LEGACY_MODE_KEY, "1");
@@ -105,9 +111,28 @@ export function getUid() {
 }
 
 /* ---------- Режим сумісності (старі SHA-256 хеші) ---------- */
+const isPermissionDenied = (err) => /permission[_ ]denied/i.test(`${err?.code || ""} ${err?.message || ""}`);
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Одразу після входу база може ще не отримати токен авторизації, і перший
+ * запит повертає PERMISSION_DENIED. Чекаємо токен і повторюємо кілька разів.
+ */
+async function withAuthRetry(fn) {
+    if (auth.currentUser) await auth.currentUser.getIdToken().catch(() => {});
+    for (let attempt = 0; ; attempt++) {
+        try {
+            return await fn();
+        } catch (err) {
+            if (!auth.currentUser || !isPermissionDenied(err) || attempt >= 4) throw err;
+            await wait(400 * (attempt + 1));
+        }
+    }
+}
+
 async function legacyHashMatches(user, hash) {
     try {
-        const stored = await readValue(`users/${user}/password`);
+        const stored = await withAuthRetry(() => readValue(`users/${user}/password`));
         return typeof stored === "string" && stored === hash;
     } catch {
         return false; // нові правила бази вже не дозволяють читати хеш
@@ -137,23 +162,24 @@ async function legacyRegister(user, pass) {
 
 /** Прив'язати профіль users/<логін> до UID. Повертає канонічний логін. */
 async function linkProfile(user, uid) {
-    const linkedName = await readValue(`uids/${uid}`);
+    const linkedName = await withAuthRetry(() => readValue(`uids/${uid}`));
     if (typeof linkedName === "string" && linkedName) return linkedName;
 
-    const profileUid = await readValue(`users/${user}/uid`);
+    const profileUid = await withAuthRetry(() => readValue(`users/${user}/uid`));
     if (profileUid && profileUid !== uid) throw new AuthError("toast_wrong_creds");
 
-    await update(dbRef(), {
+    await withAuthRetry(() => update(dbRef(), {
         [`users/${user}/uid`]: uid,
         [`users/${user}/password`]: null, // старий хеш більше не потрібен
         [`uids/${uid}`]: user
-    });
+    }));
     return user;
 }
 
 async function firebaseLogin(user, pass) {
     try {
         const cred = await signInWithEmailAndPassword(auth, emailFor(user), authPassword(pass));
+        disableLegacyMode();
         try {
             return await linkProfile(user, cred.user.uid);
         } catch (err) {
@@ -166,6 +192,7 @@ async function firebaseLogin(user, pass) {
             return legacyLogin(user, pass);
         }
         if (!BAD_CREDENTIALS.has(err.code)) throw err;
+        disableLegacyMode();
     }
 
     // Акаунта в Firebase Auth немає — можливо, це старий акаунт. Мігруємо.
@@ -211,10 +238,10 @@ async function firebaseRegister(user, pass) {
     let created = false;
     try {
         // Логін може бути зайнятий старим акаунтом, якого ще немає у Firebase Auth.
-        const [takenAt, takenUid] = await Promise.all([
+        const [takenAt, takenUid] = await withAuthRetry(() => Promise.all([
             readValue(`users/${user}/createdAt`),
             readValue(`users/${user}/uid`)
-        ]);
+        ]));
         if (takenAt !== null || takenUid !== null) throw new AuthError("toast_user_exists");
         try {
             // Профіль і зв'язок uid -> логін записуємо однією атомарною операцією.
@@ -240,12 +267,14 @@ async function firebaseRegister(user, pass) {
 
 /** Вхід. Повертає канонічний логін. */
 export function login(user, pass) {
-    return legacyMode ? legacyLogin(user, pass) : firebaseLogin(user, pass);
+    // Завжди пробуємо Firebase Auth першим: режим сумісності вмикається
+    // лише якщо провайдер справді вимкнений (прапорець міг лишитись з минулого).
+    return firebaseLogin(user, pass);
 }
 
 /** Реєстрація. Повертає логін. */
 export function register(user, pass) {
-    return legacyMode ? legacyRegister(user, pass) : firebaseRegister(user, pass);
+    return firebaseRegister(user, pass);
 }
 
 /** Зміна пароля для гравця, який уже увійшов. */
@@ -302,7 +331,7 @@ export async function tryAutoLogin() {
     });
     try {
         if (fbUser) {
-            const name = await readValue(`uids/${fbUser.uid}`);
+            const name = await withAuthRetry(() => readValue(`uids/${fbUser.uid}`));
             if (typeof name === "string" && USERNAME_REGEX.test(name)) return name;
             await signOut(auth).catch(() => {});
         }
