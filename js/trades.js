@@ -84,11 +84,12 @@ async function sendOffer() {
     const give = state.inventory[offer.give];
     if (!give) return;
     const me = state.username;
+    const to = offer.to;
     const id = give.id;
     const record = {
         from: me,
         fromUid: getUid(),
-        to: offer.to,
+        to,
         status: "pending",
         createdAt: serverTimestamp(),
         stone: serializeStone(give)
@@ -102,7 +103,7 @@ async function sendOffer() {
     removeLocal(id);
     emit("inventory");
     closeModal("trade-modal");
-    toast("success", t("toast_trade_sent", { name: offer?.to || "" }));
+    toast("success", t("toast_trade_sent", { name: to }));
 }
 
 async function accept(tr) {
