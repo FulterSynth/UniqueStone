@@ -39,6 +39,8 @@ export function formatPercent(value) {
 }
 
 export function errorText(err) {
+    const raw = `${err?.code || ""} ${err?.message || err}`;
+    if (/permission[_ ]denied/i.test(raw)) return t("toast_permission");
     return t("toast_error") + (err?.message || String(err));
 }
 
