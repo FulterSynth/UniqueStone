@@ -105,7 +105,11 @@ async function digMine() {
         }
 
         const stone = generateStone();
-        const changes = { [`users/${state.username}/inventory/${stone.id}`]: stone };
+        // lastMint — правила бази дозволяють створити лише один камінь за одне копання.
+        const changes = {
+            [`users/${state.username}/inventory/${stone.id}`]: stone,
+            [`users/${state.username}/lastMint`]: stone.id
+        };
         if (!canDigUnlimited()) changes[`users/${state.username}/lastDig`] = serverTimestamp();
 
         // Запис каменю і часу копання — одна атомарна операція.

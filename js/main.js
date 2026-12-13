@@ -19,6 +19,8 @@ import { initMine } from "./mine.js";
 import { initInventory } from "./inventory.js";
 import { initChat, closeCtxMenu, isCtxMenuOpen, clearChatLocally } from "./chat.js";
 import { initProfile } from "./profile.js";
+import { initAchievements } from "./achievements.js";
+import { initMarket } from "./market.js";
 
 /* ---------- Мова ---------- */
 function setLang(lang) {
@@ -228,6 +230,8 @@ async function boot() {
     initInventory();
     initChat();
     initProfile();
+    initAchievements();
+    initMarket();
     initAuth(enterApp);
     bindEvents();
     setLang(getLang());
