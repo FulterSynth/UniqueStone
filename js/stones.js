@@ -176,8 +176,17 @@ function shiftedColor({ h, s, l }, extraShift = 0) {
     return hslToHex((h + extraShift + randInt(40, 120)) % 360, s, l);
 }
 
-export function generateStone() {
-    const rarity = randomRarity();
+/** Наступна рідкість для злиття в Кузні (у міфічних її немає). */
+export const NEXT_RARITY = { common: "rare", rare: "epic", epic: "legendary", legendary: "mythic" };
+
+/** Очки рейтингу за камінь кожної рідкості. */
+export const RARITY_POINTS = { common: 1, rare: 4, epic: 15, legendary: 60, mythic: 300 };
+
+export const getStoneScore = (stones) => stones.reduce((sum, s) => sum + (RARITY_POINTS[s.rarity] || 0), 0);
+
+/** forcedRarity — для Кузні: камінь гарантовано заданої рідкості. */
+export function generateStone(forcedRarity = null) {
+    const rarity = RARITIES[forcedRarity] ? forcedRarity : randomRarity();
     const pattern = pickRandom(PATTERNS_BY_RARITY[rarity]);
     const baseMod = pickRandom(BASE_MODS_BY_RARITY[rarity]);
     const patternMod = pattern === "standard" ? "solid" : pickRandom(PATTERN_MODS_BY_RARITY[rarity]);
@@ -198,16 +207,42 @@ export function generateStone() {
         primaryColor, secondaryColor, patternColors,
         hasGlow,
         glowColor: hasGlow ? hslToHex(glow.h, glow.s, glow.l) : null,
-        obtainedAt: Date.now()
+        obtainedAt: Date.now(),
+        origin: forcedRarity ? "merge" : "dig"
     });
+    return serializeStone(stone);
+}
+
+/**
+ * Камінь у тому вигляді, як він записується в базу.
+ * extra — службові поля (mergedFrom, fromTrade), яких вимагають правила бази.
+ */
+export function serializeStone(stone, extra = {}) {
+    const out = {
+        id: stone.id,
+        rarity: stone.rarity,
+        pattern: stone.pattern,
+        baseMod: stone.baseMod,
+        patternMod: stone.patternMod,
+        primaryColor: stone.primaryColor,
+        secondaryColor: stone.secondaryColor,
+        patternColors: [...stone.patternColors],
+        hasGlow: stone.hasGlow,
+        glowColor: stone.glowColor,
+        obtainedAt: stone.obtainedAt || Date.now(),
+        origin: stone.origin || "dig",
+        ...extra
+    };
     // Поля нижче зберігаються лише для сумісності зі старими версіями клієнта.
-    stone.baseColors = getBaseColors(stone);
-    stone.patternColors = getPatternColors(stone);
-    stone.name = getStoneName(stone);
-    return stone;
+    out.baseColors = getBaseColors(stone);
+    out.name = getStoneName(stone);
+    return out;
 }
 
 /* ---------- Нормалізація та похідні дані ---------- */
+
+/** Звідки камінь: викопаний, викуваний у Кузні чи отриманий обміном. */
+const ORIGINS = ["dig", "merge", "trade"];
 
 /**
  * Перетворює сирі дані з бази на безпечний об'єкт каменю.
@@ -243,7 +278,8 @@ export function normalizeStone(raw, fallbackId = "") {
         primaryColor, secondaryColor, patternColors,
         hasGlow: Boolean(raw.hasGlow && glowColor),
         glowColor,
-        obtainedAt: Number(raw.obtainedAt) || 0
+        obtainedAt: Number(raw.obtainedAt) || 0,
+        origin: ORIGINS.includes(raw.origin) ? raw.origin : "dig"
     };
 }
 

@@ -11,6 +11,8 @@ import {
     $, toast, openModal, isModalOpen, onModalClose, createRarityBadge, formatDate, paintAvatar
 } from "./ui.js";
 import { showStone, setActiveStone } from "./stone-modal.js";
+import { renderAchievementGrid, getUnlocked, loadAchievements } from "./achievements.js";
+import { openTradeModal } from "./trades.js";
 
 let other = null; // { username, createdAt, stones, activeStone }
 let otherRequest = 0;
@@ -61,6 +63,7 @@ function renderMyProfile() {
     renderStoneSlot($("active-stone-slot"), stone);
     $("deactivate-stone-btn").classList.toggle("hidden", !stone);
     paintStone($("profile-preview"), $("profile-preview-pattern"), stone);
+    renderAchievementGrid($("my-achievements"), $("my-ach-count"), getUnlocked());
 }
 
 export function openMyProfile() {
@@ -78,6 +81,7 @@ function renderOtherProfile() {
     renderRarityPills($("other-rarity-pills"), other.stones);
     renderStoneSlot($("other-active-stone"), other.activeStone);
     $("other-active-hint").classList.toggle("hidden", !other.activeStone);
+    renderAchievementGrid($("other-achievements"), $("other-ach-count"), other.achievements);
 }
 
 /** Відкрити профіль гравця (свій — відкриває "Мій профіль"). */
@@ -89,10 +93,11 @@ export async function openProfile(username) {
     const request = ++otherRequest;
     try {
         // Читаємо лише потрібні поля, а не весь запис гравця.
-        const [createdAt, activeId, inventory] = await Promise.all([
+        const [createdAt, activeId, inventory, achievements] = await Promise.all([
             readValue(`users/${username}/createdAt`),
             readValue(`users/${username}/activeStone`),
-            readValue(`users/${username}/inventory`)
+            readValue(`users/${username}/inventory`),
+            loadAchievements(username)
         ]);
         if (request !== otherRequest) return;
         if (createdAt === null && inventory === null) {
@@ -106,7 +111,8 @@ export async function openProfile(username) {
             username,
             createdAt: Number(createdAt) || 0,
             stones,
-            activeStone: stones.find((s) => s.id === activeId) || null
+            activeStone: stones.find((s) => s.id === activeId) || null,
+            achievements
         };
         renderOtherProfile();
         openModal("other-profile-modal");
@@ -126,10 +132,14 @@ export function initProfile() {
     $("other-active-stone").addEventListener("click", () => {
         if (other?.activeStone) showStone(other.activeStone, "other");
     });
+    $("other-trade-btn").addEventListener("click", () => {
+        if (other) openTradeModal(other.username);
+    });
     onModalClose("other-profile-modal", () => { other = null; });
 
     const refreshMine = () => { if (isModalOpen("my-profile-modal")) renderMyProfile(); };
     on("inventory", refreshMine);
+    on("achievements", refreshMine);
     on("lang", () => {
         refreshMine();
         if (isModalOpen("other-profile-modal")) renderOtherProfile();

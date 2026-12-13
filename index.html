@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <!-- Версію міняти одночасно тут і в js/config.js (APP_VERSION) -->
-    <meta name="version" content="1.3.0">
+    <meta name="version" content="1.4.0">
     <meta name="description" content="UniqueStone — колекціонуй унікальні камені та стилізуй свої повідомлення в чаті.">
     <meta name="theme-color" content="#0d0b1f">
     <title>UniqueStone</title>
@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap">
-    <link rel="stylesheet" href="./css/styles.css?v=1.3.0">
+    <link rel="stylesheet" href="./css/styles.css?v=1.4.0">
 </head>
 <body class="booting">
 
@@ -63,7 +63,7 @@
         <button id="auth-btn" class="btn btn-primary" type="submit">Увійти</button>
         <button class="auth-toggle" id="auth-toggle-mode" type="button">Ще немає акаунта? Зареєструватись</button>
         <button class="auth-toggle subtle" id="auth-toggle-pass" type="button">Змінити пароль</button>
-        <div class="version app-version">v1.3.0</div>
+        <div class="version app-version">v1.4.0</div>
     </form>
 </div>
 
@@ -154,14 +154,49 @@
             </div>
         </section>
 
-        <!-- РИНОК -->
+        <!-- РИНОК: рейтинг, обміни, кузня -->
         <section class="page" id="page-market">
-            <h1 class="page-title" data-i18n="tab_market">Ринок</h1>
-            <div class="placeholder-card glass">
-                <div class="big-icon">📈</div>
-                <span class="soon-badge" data-i18n="market_soon">Скоро</span>
-                <h3 data-i18n="market_title">Ринок</h3>
-                <p data-i18n="market_desc">Тут незабаром з'явиться ринок, де можна буде обмінювати та продавати унікальні камені.</p>
+            <div class="page-header">
+                <h1 class="page-title" data-i18n="tab_market">Ринок</h1>
+            </div>
+            <div class="segmented" id="market-tabs" role="tablist">
+                <button class="seg-btn active" type="button" role="tab" aria-selected="true" data-section="leaderboard" data-i18n="market_leaderboard">🏆 Рейтинг</button>
+                <button class="seg-btn" type="button" role="tab" aria-selected="false" data-section="trades">
+                    <span data-i18n="market_trades">🔄 Обміни</span>
+                    <span class="seg-badge hidden" id="trades-badge">0</span>
+                </button>
+                <button class="seg-btn" type="button" role="tab" aria-selected="false" data-section="forge" data-i18n="market_forge">⚒️ Кузня</button>
+            </div>
+
+            <div class="market-section active" id="market-leaderboard">
+                <div class="section-head">
+                    <p class="section-note" data-i18n="lb_note">Очки за кожен камінь у колекції:</p>
+                    <button class="pill-btn" id="lb-refresh" type="button" data-i18n-aria="lb_refresh">↻</button>
+                </div>
+                <div class="lb-points" id="lb-points"></div>
+                <div class="lb-my-rank" id="lb-my-rank"></div>
+                <ol class="lb-list" id="lb-list"></ol>
+            </div>
+
+            <div class="market-section" id="market-trades">
+                <p class="section-note" data-i18n="trades_hint">Щоб запропонувати обмін або подарунок, відкрийте профіль гравця: натисніть на його ім'я в чаті чи в рейтингу.</p>
+                <h2 class="section-title" data-i18n="trades_incoming">Вхідні пропозиції</h2>
+                <div class="trade-list" id="trades-incoming"></div>
+                <h2 class="section-title" data-i18n="trades_outgoing">Мої пропозиції</h2>
+                <div class="trade-list" id="trades-outgoing"></div>
+            </div>
+
+            <div class="market-section" id="market-forge">
+                <p class="section-note" data-i18n="forge_note">Покладіть 3 камені однакової рідкості, і Кузня викує з них 1 камінь наступної рідкості. Старі камені зникнуть.</p>
+                <div class="forge-bench glass" id="forge-bench">
+                    <div class="forge-slots" id="forge-slots"></div>
+                    <div class="forge-arrow" aria-hidden="true">➜</div>
+                    <div class="forge-result" id="forge-result"></div>
+                    <div class="forge-sparks" aria-hidden="true"></div>
+                </div>
+                <button class="btn btn-primary forge-btn" id="forge-btn" type="button" disabled data-i18n="btn_forge">⚒️ Кувати</button>
+                <div class="pick-grid" id="forge-grid"></div>
+                <div class="market-empty hidden" id="forge-empty" data-i18n="forge_empty">Немає каменів для кування. Міфічні камені вже найкращі!</div>
             </div>
         </section>
 
@@ -181,7 +216,7 @@
             <span data-i18n="tab_chat">Чат</span>
         </button>
         <button class="nav-btn" type="button" data-tab="market">
-            <span class="nav-icon">📈</span>
+            <span class="nav-icon">🏆<span class="nav-badge hidden" id="market-badge">0</span></span>
             <span data-i18n="tab_market">Ринок</span>
         </button>
     </nav>
@@ -238,7 +273,7 @@
             <button class="btn btn-primary" id="settings-submit" type="submit" data-i18n="btn_change_pass">Змінити пароль</button>
         </div>
         <button class="btn btn-danger hidden" id="wipe-btn" type="button" data-i18n="btn_wipe">⚠ Вайп</button>
-        <div class="version-line app-version">v1.3.0</div>
+        <div class="version-line app-version">v1.4.0</div>
     </form>
 </div>
 
@@ -265,6 +300,10 @@
                 <div class="bubble-text" data-i18n="profile_preview_text">Привіт! Це моє повідомлення.</div>
             </div>
         </div>
+        <div class="profile-section">
+            <h4><span data-i18n="profile_achievements">Досягнення</span> <span class="ach-count" id="my-ach-count"></span></h4>
+            <div class="ach-grid" id="my-achievements"></div>
+        </div>
         <div class="modal-actions">
             <button class="btn btn-secondary" type="button" data-close-modal="my-profile-modal" data-i18n="btn_close">Закрити</button>
         </div>
@@ -286,8 +325,36 @@
             <div class="active-stone-slot" id="other-active-stone"></div>
             <div class="note" id="other-active-hint" data-i18n="profile_active_hint">Натисніть на камінь, щоб побачити деталі.</div>
         </div>
+        <div class="profile-section">
+            <h4><span data-i18n="profile_achievements">Досягнення</span> <span class="ach-count" id="other-ach-count"></span></h4>
+            <div class="ach-grid" id="other-achievements"></div>
+        </div>
         <div class="modal-actions">
             <button class="btn btn-secondary" type="button" data-close-modal="other-profile-modal" data-i18n="btn_close">Закрити</button>
+            <button class="btn btn-primary" id="other-trade-btn" type="button" data-i18n="btn_offer_trade">🔄 Обмін</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== МОДАЛКА: НОВА ПРОПОЗИЦІЯ ОБМІНУ ===== -->
+<div class="modal-overlay" id="trade-modal" role="dialog" aria-modal="true" aria-labelledby="trade-modal-title" aria-hidden="true">
+    <div class="modal glass modal-wide" tabindex="-1">
+        <h3 id="trade-modal-title">Обмін</h3>
+        <div class="profile-section">
+            <h4 data-i18n="trade_give_title">Ви віддаєте</h4>
+            <div class="pick-grid compact" id="trade-give-grid"></div>
+            <div class="note hidden" id="trade-give-empty" data-i18n="trade_give_empty">У вас ще немає каменів.</div>
+        </div>
+        <div class="profile-section">
+            <h4 data-i18n="trade_want_title">Натомість хочете (необов'язково)</h4>
+            <div class="note" data-i18n="trade_want_note">Не вибирайте нічого, щоб просто подарувати камінь.</div>
+            <div class="pick-grid compact" id="trade-want-grid"></div>
+            <div class="note hidden" id="trade-want-empty" data-i18n="trade_want_empty">У гравця ще немає каменів.</div>
+        </div>
+        <div class="trade-summary" id="trade-summary"></div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" type="button" data-close-modal="trade-modal" data-i18n="btn_cancel">Скасувати</button>
+            <button class="btn btn-primary" id="trade-send" type="button" disabled data-i18n="btn_trade_send">Надіслати</button>
         </div>
     </div>
 </div>
@@ -325,6 +392,6 @@
     </div>
 </div>
 
-<script type="module" src="./js/main.js?v=1.3.0"></script>
+<script type="module" src="./js/main.js?v=1.4.0"></script>
 </body>
 </html>

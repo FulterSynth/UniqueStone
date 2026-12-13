@@ -2,25 +2,22 @@
   "rules": {
     ".read": false,
     ".write": false,
-
     "admins": {
       ".read": "auth != null",
       ".write": false
     },
-
     "uids": {
+      ".read": "auth != null",
       "$uid": {
         ".read": "auth != null",
         ".write": "auth != null && auth.uid === $uid && !data.exists()",
         ".validate": "newData.isString() && newData.parent().parent().child('users').child(newData.val()).child('uid').val() === auth.uid"
       }
     },
-
     "users": {
       "$name": {
         ".write": "auth != null && ((data.exists() && data.child('uid').val() === auth.uid) || (!data.exists() && newData.child('uid').val() === auth.uid))",
         ".validate": "$name.matches(/^[a-zA-Z0-9_-]{3,20}$/)",
-
         "uid": {
           ".read": "auth != null",
           ".validate": "newData.val() === auth.uid"
@@ -44,18 +41,26 @@
         "inventory": {
           ".read": "auth != null",
           "$stoneId": {
-            ".validate": "!data.exists() && newData.hasChildren(['rarity', 'pattern', 'primaryColor']) && (root.child('admins').child(auth.uid).val() === true || (newData.parent().parent().child('lastDig').val() === now && (!data.parent().parent().child('lastDig').exists() || data.parent().parent().child('lastDig').val() + 43200000 <= now)))"
+            ".validate": "!data.exists() && newData.hasChildren(['rarity', 'pattern', 'primaryColor']) && (root.child('admins').child(auth.uid).val() === true || (newData.parent().parent().child('lastDig').val() === now && newData.parent().parent().child('lastMint').val() === $stoneId && (!data.parent().parent().child('lastDig').exists() || data.parent().parent().child('lastDig').val() + 43200000 <= now)) || (newData.child('origin').val() === 'merge' && newData.parent().parent().child('lastMint').val() === $stoneId && newData.child('mergedFrom').child('0').isString() && newData.child('mergedFrom').child('1').isString() && newData.child('mergedFrom').child('2').isString() && newData.child('mergedFrom').child('0').val() !== newData.child('mergedFrom').child('1').val() && newData.child('mergedFrom').child('0').val() !== newData.child('mergedFrom').child('2').val() && newData.child('mergedFrom').child('1').val() !== newData.child('mergedFrom').child('2').val() && data.parent().child(newData.child('mergedFrom').child('0').val()).exists() && !newData.parent().child(newData.child('mergedFrom').child('0').val()).exists() && data.parent().child(newData.child('mergedFrom').child('1').val()).exists() && !newData.parent().child(newData.child('mergedFrom').child('1').val()).exists() && data.parent().child(newData.child('mergedFrom').child('2').val()).exists() && !newData.parent().child(newData.child('mergedFrom').child('2').val()).exists() && data.parent().child(newData.child('mergedFrom').child('1').val()).child('rarity').val() === data.parent().child(newData.child('mergedFrom').child('0').val()).child('rarity').val() && data.parent().child(newData.child('mergedFrom').child('2').val()).child('rarity').val() === data.parent().child(newData.child('mergedFrom').child('0').val()).child('rarity').val() && ((data.parent().child(newData.child('mergedFrom').child('0').val()).child('rarity').val() === 'common' && newData.child('rarity').val() === 'rare') || (data.parent().child(newData.child('mergedFrom').child('0').val()).child('rarity').val() === 'rare' && newData.child('rarity').val() === 'epic') || (data.parent().child(newData.child('mergedFrom').child('0').val()).child('rarity').val() === 'epic' && newData.child('rarity').val() === 'legendary') || (data.parent().child(newData.child('mergedFrom').child('0').val()).child('rarity').val() === 'legendary' && newData.child('rarity').val() === 'mythic'))) || (newData.child('fromTrade').val() !== null && newData.child('fromTrade').isString() && ((root.child('trades').child(newData.child('fromTrade').val()).child('to').val() === $name && root.child('trades').child(newData.child('fromTrade').val()).child('status').val() === 'pending' && $stoneId === newData.child('fromTrade').val() && root.child('trades').child(newData.child('fromTrade').val()).child('stone').child('rarity').val() === newData.child('rarity').val() && root.child('trades').child(newData.child('fromTrade').val()).child('stone').child('pattern').val() === newData.child('pattern').val() && root.child('trades').child(newData.child('fromTrade').val()).child('stone').child('primaryColor').val() === newData.child('primaryColor').val() && ((!root.child('trades').child(newData.child('fromTrade').val()).child('want').exists() && !newData.parent().parent().parent().parent().child('trades').child(newData.child('fromTrade').val()).exists()) || (root.child('trades').child(newData.child('fromTrade').val()).child('want').exists() && newData.parent().parent().parent().parent().child('trades').child(newData.child('fromTrade').val()).child('status').val() === 'accepted'))) || (root.child('trades').child(newData.child('fromTrade').val()).child('from').val() === $name && root.child('trades').child(newData.child('fromTrade').val()).child('status').val() === 'accepted' && root.child('trades').child(newData.child('fromTrade').val()).child('back').child('id').val() === $stoneId && !newData.parent().parent().parent().parent().child('trades').child(newData.child('fromTrade').val()).exists() && root.child('trades').child(newData.child('fromTrade').val()).child('back').child('rarity').val() === newData.child('rarity').val() && root.child('trades').child(newData.child('fromTrade').val()).child('back').child('pattern').val() === newData.child('pattern').val() && root.child('trades').child(newData.child('fromTrade').val()).child('back').child('primaryColor').val() === newData.child('primaryColor').val()) || (root.child('trades').child(newData.child('fromTrade').val()).child('from').val() === $name && root.child('trades').child(newData.child('fromTrade').val()).child('status').val() !== 'accepted' && $stoneId === newData.child('fromTrade').val() && !newData.parent().parent().parent().parent().child('trades').child(newData.child('fromTrade').val()).exists() && root.child('trades').child(newData.child('fromTrade').val()).child('stone').child('rarity').val() === newData.child('rarity').val() && root.child('trades').child(newData.child('fromTrade').val()).child('stone').child('pattern').val() === newData.child('pattern').val() && root.child('trades').child(newData.child('fromTrade').val()).child('stone').child('primaryColor').val() === newData.child('primaryColor').val()))))"
           }
         },
         "password": {
           ".read": false
+        },
+        "lastMint": {
+          ".validate": "newData.isString() && newData.parent().child('inventory').child(newData.val()).exists()"
+        },
+        "achievements": {
+          ".read": "auth != null",
+          "$ach": {
+            ".validate": "$ach.matches(/^[a-z0-9_]{1,32}$/) && newData.isNumber() && newData.val() <= now + 60000"
+          }
         },
         "$other": {
           ".validate": false
         }
       }
     },
-
     "chat": {
       "messages": {
         ".read": "auth != null",
@@ -63,12 +68,62 @@
         "$msgId": {
           ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid && root.child('uids').child(auth.uid).val() === newData.child('author').val()) || (data.exists() && newData.exists() && data.child('uid').val() === auth.uid))",
           ".validate": "newData.hasChildren(['author', 'text', 'time', 'uid'])",
-          "author": { ".validate": "newData.isString() && (!data.exists() || data.val() === newData.val())" },
-          "uid": { ".validate": "!data.exists() || data.val() === newData.val()" },
-          "text": { ".validate": "newData.isString() && newData.val().length <= 500" },
-          "time": { ".validate": "newData.isNumber() && (newData.val() === now || data.val() === newData.val())" },
-          "deleted": { ".validate": "newData.val() === true" },
-          "$other": { ".validate": false }
+          "author": {
+            ".validate": "newData.isString() && (!data.exists() || data.val() === newData.val())"
+          },
+          "uid": {
+            ".validate": "!data.exists() || data.val() === newData.val()"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "time": {
+            ".validate": "newData.isNumber() && (newData.val() === now || data.val() === newData.val())"
+          },
+          "deleted": {
+            ".validate": "newData.val() === true"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "trades": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "to",
+        "from"
+      ],
+      "$tid": {
+        ".write": "auth != null && ((!data.exists() && newData.child('fromUid').val() === auth.uid && root.child('uids').child(auth.uid).val() === newData.child('from').val() && newData.child('stone').child('id').val() === $tid && newData.child('status').val() === 'pending' && newData.child('to').val() !== newData.child('from').val() && root.child('users').child(newData.child('to').val()).child('uid').exists() && root.child('users').child(newData.child('from').val()).child('inventory').child($tid).exists() && !newData.parent().parent().child('users').child(newData.child('from').val()).child('inventory').child($tid).exists() && newData.child('stone').child('rarity').val() === root.child('users').child(newData.child('from').val()).child('inventory').child($tid).child('rarity').val() && newData.child('stone').child('pattern').val() === root.child('users').child(newData.child('from').val()).child('inventory').child($tid).child('pattern').val() && newData.child('stone').child('primaryColor').val() === root.child('users').child(newData.child('from').val()).child('inventory').child($tid).child('primaryColor').val() && (!newData.child('want').exists() || root.child('users').child(newData.child('to').val()).child('inventory').child(newData.child('want').val()).exists())) || (data.exists() && newData.exists() && data.child('to').val() === root.child('uids').child(auth.uid).val() && data.child('status').val() === 'pending' && newData.child('from').val() === data.child('from').val() && newData.child('fromUid').val() === data.child('fromUid').val() && newData.child('to').val() === data.child('to').val() && newData.child('want').val() === data.child('want').val() && newData.child('createdAt').val() === data.child('createdAt').val() && newData.child('stone').child('rarity').val() === data.child('stone').child('rarity').val() && newData.child('stone').child('pattern').val() === data.child('stone').child('pattern').val() && newData.child('stone').child('primaryColor').val() === data.child('stone').child('primaryColor').val() && newData.child('stone').child('id').val() === $tid && ((newData.child('status').val() === 'declined' && !newData.child('back').exists()) || (newData.child('status').val() === 'accepted' && data.child('want').exists() && newData.child('back').child('id').val() === data.child('want').val() && root.child('users').child(data.child('to').val()).child('inventory').child(data.child('want').val()).exists() && !newData.parent().parent().child('users').child(data.child('to').val()).child('inventory').child(data.child('want').val()).exists() && newData.parent().parent().child('users').child(data.child('to').val()).child('inventory').child($tid).exists() && newData.child('back').child('rarity').val() === root.child('users').child(data.child('to').val()).child('inventory').child(data.child('want').val()).child('rarity').val() && newData.child('back').child('pattern').val() === root.child('users').child(data.child('to').val()).child('inventory').child(data.child('want').val()).child('pattern').val() && newData.child('back').child('primaryColor').val() === root.child('users').child(data.child('to').val()).child('inventory').child(data.child('want').val()).child('primaryColor').val()))) || (data.exists() && !newData.exists() && ((data.child('fromUid').val() === auth.uid && data.child('status').val() !== 'accepted' && newData.parent().parent().child('users').child(data.child('from').val()).child('inventory').child($tid).exists()) || (data.child('fromUid').val() === auth.uid && data.child('status').val() === 'accepted' && newData.parent().parent().child('users').child(data.child('from').val()).child('inventory').child(data.child('back').child('id').val()).exists()) || (data.child('to').val() === root.child('uids').child(auth.uid).val() && data.child('status').val() === 'pending' && !data.child('want').exists() && newData.parent().parent().child('users').child(data.child('to').val()).child('inventory').child($tid).exists()))))",
+        ".validate": "newData.hasChildren(['from', 'fromUid', 'to', 'stone', 'status', 'createdAt'])",
+        "from": {
+          ".validate": "newData.isString()"
+        },
+        "fromUid": {
+          ".validate": "newData.isString()"
+        },
+        "to": {
+          ".validate": "newData.isString() && newData.val().matches(/^[a-zA-Z0-9_-]{3,20}$/)"
+        },
+        "want": {
+          ".validate": "newData.isString()"
+        },
+        "status": {
+          ".validate": "newData.val() === 'pending' || newData.val() === 'accepted' || newData.val() === 'declined'"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        },
+        "stone": {
+          ".validate": "newData.hasChildren(['id', 'rarity', 'pattern', 'primaryColor'])"
+        },
+        "back": {
+          ".validate": "newData.hasChildren(['id', 'rarity', 'pattern', 'primaryColor'])"
+        },
+        "$other": {
+          ".validate": false
         }
       }
     }

@@ -3,7 +3,7 @@
    ========================================================================== */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import {
-    getDatabase, ref, get, set, update, remove, push, query, limitToLast,
+    getDatabase, ref, get, set, update, remove, push, query, limitToLast, orderByChild, equalTo,
     onValue, onChildAdded, onChildChanged, onChildRemoved,
     runTransaction, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
@@ -36,7 +36,7 @@ onValue(ref(db, ".info/serverTimeOffset"), (snap) => {
 export const serverNow = () => Date.now() + serverOffset;
 
 export {
-    ref, get, set, update, remove, push, query, limitToLast,
+    ref, get, set, update, remove, push, query, limitToLast, orderByChild, equalTo,
     onValue, onChildAdded, onChildChanged, onChildRemoved,
     runTransaction, serverTimestamp,
     onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
