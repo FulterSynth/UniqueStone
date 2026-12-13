@@ -1,7 +1,6 @@
 /* ==========================================================================
    СПІЛЬНИЙ СТАН ТА ШИНА ПОДІЙ
    ========================================================================== */
-import { ADMINS } from "./config.js";
 
 export const state = {
     username: "",
@@ -10,6 +9,8 @@ export const state = {
     /** id -> нормалізований камінь */
     inventory: {},
     activeStoneId: null,
+    /** true, якщо в базі є admins/<uid> = true (перевіряється й правилами бази) */
+    isAdmin: false,
     currentTab: "mine"
 };
 
@@ -19,6 +20,7 @@ export function resetUserState() {
     state.lastDig = 0;
     state.inventory = {};
     state.activeStoneId = null;
+    state.isAdmin = false;
     state.currentTab = "mine";
 }
 
@@ -52,5 +54,7 @@ export function emit(event, detail) {
 
 /* ---------- Права (лише для інтерфейсу; справжній захист — у правилах бази) ---------- */
 
-export const canDigUnlimited = () => ADMINS.unlimitedDig.includes(state.username);
-export const canWipe = () => ADMINS.wipe.includes(state.username);
+// Права адміна беруться з бази (admins/<uid>), а не з імені гравця,
+// щоб інтерфейс збігався з тим, що дозволяють правила бази.
+export const canDigUnlimited = () => state.isAdmin;
+export const canWipe = () => state.isAdmin;

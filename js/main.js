@@ -8,7 +8,7 @@ import { normalizeStone } from "./stones.js";
 import { state, on, emit, resetUserState, canWipe } from "./state.js";
 import { dbRef, readValue, update } from "./firebase.js";
 import {
-    initAuth, tryAutoLogin, refreshAuthUI, changePassword, logoutSession, showAuthError, touchLastOnline
+    getUid, initAuth, tryAutoLogin, refreshAuthUI, changePassword, logoutSession, showAuthError, touchLastOnline
 } from "./auth.js";
 import {
     $, toast, errorText, openModal, closeModal, closeTopModal, closeAllModals, onModalClose,
@@ -57,9 +57,12 @@ async function loadUserData() {
         console.error(`loadUserData(${field}):`, err);
         return null;
     });
-    const [createdAt, lastDig, inventory, activeStone] = await Promise.all(
-        ["createdAt", "lastDig", "inventory", "activeStone"].map(safeRead)
-    );
+    const uid = getUid();
+    const [createdAt, lastDig, inventory, activeStone, isAdmin] = await Promise.all([
+        ...["createdAt", "lastDig", "inventory", "activeStone"].map(safeRead),
+        uid ? readValue(`admins/${uid}`).catch(() => null) : Promise.resolve(null)
+    ]);
+    state.isAdmin = isAdmin === true;
     state.createdAt = Number(createdAt) || 0;
     state.lastDig = Number(lastDig) || 0;
     state.inventory = {};
