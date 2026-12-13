@@ -3,20 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="version" content="1.2.0">
-    <meta name="app-version" content="1.2.0">
+    <!-- Версію міняти одночасно тут і в js/config.js (APP_VERSION) -->
+    <meta name="version" content="1.3.0">
     <meta name="description" content="UniqueStone — колекціонуй унікальні камені та стилізуй свої повідомлення в чаті.">
-    <title>UniqueStone — v1.2.0</title>
-    <link rel="stylesheet" href="./styles.css">
+    <meta name="theme-color" content="#0d0b1f">
+    <title>UniqueStone</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 4 60 26 50 60H14L4 26z' fill='url(%23g)'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap">
+    <link rel="stylesheet" href="./css/styles.css?v=1.3.0">
 </head>
-<body>
+<body class="booting">
 
-<button class="lang-btn-corner" id="auth-lang-btn" type="button" aria-label="Змінити мову" title="Мова">UA</button>
+<!-- ===== ЗАСТАВКА ПІД ЧАС АВТОВХОДУ ===== -->
+<div class="boot-screen" aria-hidden="true">
+    <div class="boot-gem"></div>
+</div>
 
-<div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+<button class="lang-btn-corner" id="auth-lang-btn" type="button" data-i18n-aria="aria_lang">UA</button>
 
-<!-- ===== TOOLTIP НАЗВИ КОЛЬОРУ ===== -->
-<div class="color-tooltip-overlay" id="color-tooltip-overlay" role="dialog" aria-hidden="true">
+<div id="toast-container" aria-live="polite"></div>
+
+<div class="update-banner hidden" id="update-banner" role="status">
+    <span data-i18n="update_available">Доступна нова версія гри</span>
+    <button type="button" id="update-btn" data-i18n="btn_update">Оновити</button>
+</div>
+
+<!-- ===== ТУЛТІП НАЗВИ КОЛЬОРУ ===== -->
+<div class="color-tooltip-overlay" id="color-tooltip-overlay" aria-hidden="true">
     <div class="color-tooltip-box">
         <div class="tt-color" id="color-tooltip-swatch"></div>
         <span id="color-tooltip-name">---</span>
@@ -26,27 +41,29 @@
 
 <!-- ===== КОНТЕКСТНЕ МЕНЮ ПОВІДОМЛЕННЯ ===== -->
 <div class="msg-context-menu" id="msg-context-menu" role="menu">
-    <button type="button" id="ctx-copy-btn" data-i18n="ctx_copy">📋 Копіювати</button>
-    <button type="button" class="danger hidden" id="ctx-delete-btn" data-i18n="ctx_delete">🗑 Видалити</button>
+    <button type="button" role="menuitem" id="ctx-copy-btn" data-i18n="ctx_copy">📋 Копіювати</button>
+    <button type="button" role="menuitem" class="danger hidden" id="ctx-delete-btn" data-i18n="ctx_delete">🗑 Видалити</button>
 </div>
 
 <!-- ===== АВТОРИЗАЦІЯ ===== -->
 <div id="auth-screen">
     <form class="auth-box glass" id="auth-form" novalidate>
-        <h2>UniqueStone</h2>
-        <div class="version">v1.2.0</div>
+        <div class="auth-logo" aria-hidden="true"><div class="auth-logo-gem"></div></div>
+        <h2 class="brand">UniqueStone</h2>
+        <p class="auth-tagline" data-i18n="auth_tagline">Копай унікальні камені — хизуйся ними в чаті</p>
         <div class="field">
-            <input type="text" id="username" data-i18n-placeholder="ph_username" placeholder="Логін" autocomplete="username" maxlength="20" required>
+            <input type="text" id="username" data-i18n-placeholder="ph_username" placeholder="Логін" autocomplete="username" maxlength="20" autocapitalize="off" spellcheck="false" required>
         </div>
         <div class="field">
-            <input type="password" id="password" data-i18n-placeholder="ph_password" placeholder="Пароль" autocomplete="current-password" required>
+            <input type="password" id="password" placeholder="Пароль" autocomplete="current-password" required>
         </div>
         <div class="field hidden" id="new-password-container">
             <input type="password" id="new-password" data-i18n-placeholder="ph_new_password" placeholder="Новий пароль" autocomplete="new-password">
         </div>
-        <button id="auth-btn" class="btn-primary" type="submit">Увійти</button>
+        <button id="auth-btn" class="btn btn-primary" type="submit">Увійти</button>
         <button class="auth-toggle" id="auth-toggle-mode" type="button">Ще немає акаунта? Зареєструватись</button>
         <button class="auth-toggle subtle" id="auth-toggle-pass" type="button">Змінити пароль</button>
+        <div class="version app-version">v1.3.0</div>
     </form>
 </div>
 
@@ -54,14 +71,15 @@
 <div id="app-screen">
 
     <header class="top-bar">
-        <button class="user-info" id="top-user-btn" type="button" aria-label="Мій профіль">
-            <div class="avatar" id="top-avatar">?</div>
-            <div class="user-name" id="top-username">---</div>
+        <button class="user-info" id="top-user-btn" type="button" data-i18n-aria="aria_profile">
+            <span class="avatar" id="top-avatar">?</span>
+            <span class="user-name" id="top-username">---</span>
         </button>
+        <div class="brand brand-small" aria-hidden="true">UniqueStone</div>
         <div class="top-actions">
-            <button class="icon-btn lang" id="btn-lang" type="button" aria-label="Змінити мову" title="Мова">UA</button>
-            <button class="icon-btn" id="btn-settings" type="button" aria-label="Налаштування" title="Налаштування">⚙️</button>
-            <button class="icon-btn danger" id="btn-logout" type="button" aria-label="Вийти" title="Вийти">⎋</button>
+            <button class="icon-btn lang" id="btn-lang" type="button" data-i18n-aria="aria_lang">UA</button>
+            <button class="icon-btn" id="btn-settings" type="button" data-i18n-aria="aria_settings">⚙️</button>
+            <button class="icon-btn danger" id="btn-logout" type="button" data-i18n-aria="aria_logout">⎋</button>
         </div>
     </header>
 
@@ -74,19 +92,22 @@
                 <button class="pill-btn" id="btn-chances" type="button" data-i18n="btn_chances">🎲 Шанси</button>
             </div>
             <div class="mine-visual" id="mine-visual">
-                <div class="mine-particles" id="mine-particles" aria-hidden="true"></div>
+                <div class="mine-stars" aria-hidden="true"></div>
                 <div class="mine-rock r1"></div>
                 <div class="mine-rock r2"></div>
                 <div class="mine-cave"></div>
                 <div class="mine-gem"></div>
                 <div class="mine-gem small1"></div>
                 <div class="mine-gem small2"></div>
+                <div class="mine-flash" aria-hidden="true"></div>
+                <div class="mine-particles" id="mine-particles" aria-hidden="true"></div>
                 <div class="mine-btn-overlay">
-                    <button class="mine-btn" id="mine-btn" type="button" data-i18n="btn_dig">Викопати камінь</button>
-                    <div class="mine-timer hidden" id="mine-timer"></div>
+                    <button class="mine-btn" id="mine-btn" type="button" data-i18n="btn_dig">⛏ Викопати камінь</button>
+                    <div class="mine-progress" id="mine-progress"><span></span></div>
+                    <div class="mine-timer hidden" id="mine-timer" aria-live="off"></div>
                 </div>
             </div>
-            <div class="mine-stats glass" id="mine-stats">
+            <div class="mine-stats glass">
                 <div class="mine-stat-item">
                     <span class="mine-stat-label" data-i18n="stats_total">Усього каменів</span>
                     <span class="mine-stat-value" id="stat-total-stones">0</span>
@@ -101,25 +122,18 @@
 
         <!-- ІНВЕНТАР -->
         <section class="page" id="page-inventory">
-            <div class="inventory-header">
+            <div class="page-header">
                 <div class="inventory-title-wrap">
                     <h1 class="page-title" data-i18n="tab_inventory">Інвентар</h1>
                     <span class="count-badge" id="inv-count">0</span>
                 </div>
-                <button class="sort-btn" id="sort-btn" type="button" data-i18n="sort_rarity">↓ Рідкість</button>
+                <button class="pill-btn" id="sort-btn" type="button">↓ Рідкість</button>
             </div>
-            <div class="rarity-filters" id="rarity-filters" role="tablist" aria-label="Фільтр рідкості">
-                <button class="filter-chip active" type="button" data-rarity="all" data-i18n="filter_all">Усі</button>
-                <button class="filter-chip" type="button" data-rarity="mythic">Mythic</button>
-                <button class="filter-chip" type="button" data-rarity="legendary">Legendary</button>
-                <button class="filter-chip" type="button" data-rarity="epic">Epic</button>
-                <button class="filter-chip" type="button" data-rarity="rare">Rare</button>
-                <button class="filter-chip" type="button" data-rarity="common">Common</button>
-            </div>
+            <div class="rarity-filters" id="rarity-filters" role="tablist"></div>
             <div class="inventory-grid" id="inventory-grid"></div>
             <div class="inv-empty hidden" id="inv-empty">
                 <div class="big">⛏️</div>
-                <div id="inv-empty-text" data-i18n="inv_empty">Інвентар порожній. Викопайте перший камінь у шахті!</div>
+                <div id="inv-empty-text"></div>
             </div>
         </section>
 
@@ -132,7 +146,7 @@
                 </div>
                 <div class="chat-input-wrap">
                     <div class="chat-input-row">
-                        <input type="text" id="chat-input" data-i18n-placeholder="chat_placeholder" placeholder="Напишіть повідомлення..." maxlength="500" autocomplete="off">
+                        <input type="text" id="chat-input" data-i18n-placeholder="chat_placeholder" placeholder="Напишіть повідомлення..." autocomplete="off" enterkeyhint="send">
                         <button id="chat-send" type="button" data-i18n="chat_send">Надіслати</button>
                     </div>
                     <div class="chat-char-count hidden" id="chat-char-count">0 / 500</div>
@@ -145,6 +159,7 @@
             <h1 class="page-title" data-i18n="tab_market">Ринок</h1>
             <div class="placeholder-card glass">
                 <div class="big-icon">📈</div>
+                <span class="soon-badge" data-i18n="market_soon">Скоро</span>
                 <h3 data-i18n="market_title">Ринок</h3>
                 <p data-i18n="market_desc">Тут незабаром з'явиться ринок, де можна буде обмінювати та продавати унікальні камені.</p>
             </div>
@@ -152,20 +167,20 @@
 
     </main>
 
-    <nav class="bottom-nav" aria-label="Основна навігація">
-        <button class="nav-btn active" id="nav-mine" type="button" data-tab="mine">
+    <nav class="bottom-nav">
+        <button class="nav-btn active" type="button" data-tab="mine">
             <span class="nav-icon">⛏️</span>
             <span data-i18n="tab_mine">Шахта</span>
         </button>
-        <button class="nav-btn" id="nav-inventory" type="button" data-tab="inventory">
-            <span class="nav-icon">📦</span>
+        <button class="nav-btn" type="button" data-tab="inventory">
+            <span class="nav-icon">💎</span>
             <span data-i18n="tab_inventory">Інвентар</span>
         </button>
-        <button class="nav-btn" id="nav-chat" type="button" data-tab="chat">
-            <span class="nav-icon">💬</span>
+        <button class="nav-btn" type="button" data-tab="chat">
+            <span class="nav-icon">💬<span class="nav-badge hidden" id="chat-unread">0</span></span>
             <span data-i18n="tab_chat">Чат</span>
         </button>
-        <button class="nav-btn" id="nav-market" type="button" data-tab="market">
+        <button class="nav-btn" type="button" data-tab="market">
             <span class="nav-icon">📈</span>
             <span data-i18n="tab_market">Ринок</span>
         </button>
@@ -173,37 +188,45 @@
 
 </div>
 
-<!-- ===== МОДАЛКА: ВИКОПАНИЙ КАМІНЬ ===== -->
-<div class="modal-overlay" id="stone-modal" role="dialog" aria-modal="true">
-    <div class="modal glass">
-        <h3 data-i18n="stone_found">Ви знайшли камінь!</h3>
+<!-- ===== МОДАЛКА: КАМІНЬ (знахідка / деталі) ===== -->
+<div class="modal-overlay" id="stone-modal" role="dialog" aria-modal="true" aria-labelledby="stone-modal-title" aria-hidden="true">
+    <div class="modal glass stone-modal" tabindex="-1">
+        <h3 id="stone-modal-title">---</h3>
         <div class="stone-reveal">
-            <div class="stone-big-preview" id="reveal-preview">
-                <div class="bubble-pattern" id="reveal-pattern"></div>
+            <div class="stone-stage">
+                <div class="stone-rays" aria-hidden="true"></div>
+                <div class="stone-big-preview" id="stone-modal-preview">
+                    <div class="bubble-pattern" id="stone-modal-pattern"></div>
+                </div>
             </div>
-            <div class="stone-title" id="reveal-name">---</div>
+            <div class="stone-title marquee-container" id="stone-modal-name-wrap">
+                <span class="marquee-text" id="stone-modal-name">---</span>
+            </div>
+            <span id="stone-modal-rarity" class="rarity-badge big">---</span>
             <div class="stone-details">
-                <div class="row"><span data-i18n="stone_rarity">Рідкість:</span><span class="val"><span id="reveal-rarity" class="rarity-badge">---</span></span></div>
-                <div class="row"><span data-i18n="stone_base_color">Колір бази:</span><span class="val"><span class="color-dots-wrap" id="reveal-base-dots"></span></span></div>
-                <div class="row"><span data-i18n="stone_pattern">Патерн:</span><span class="val" id="reveal-pattern-name">---</span></div>
-                <div class="row"><span data-i18n="stone_pattern_color">Колір патерну:</span><span class="val"><span class="color-dots-wrap" id="reveal-pat-dots"></span></span></div>
-                <div class="row"><span data-i18n="stone_base_mod">Модифікатор бази:</span><span class="val" id="reveal-base-mod">---</span></div>
-                <div class="row"><span data-i18n="stone_pattern_mod">Модифікатор патерну:</span><span class="val" id="reveal-pat-mod">---</span></div>
-                <div class="row hidden" id="reveal-glow-row"><span data-i18n="stone_glow">Світіння:</span><span class="val"><span class="color-dots-wrap" id="reveal-glow-dots"></span></span></div>
+                <div class="row"><span data-i18n="stone_base_color">Колір бази:</span><span class="val"><span class="color-dots-wrap" id="stone-modal-base-dots"></span></span></div>
+                <div class="row"><span data-i18n="stone_base_mod">Модифікатор бази:</span><span class="val" id="stone-modal-base-mod">---</span></div>
+                <div class="row"><span data-i18n="stone_pattern">Патерн:</span><span class="val" id="stone-modal-pattern-name">---</span></div>
+                <div class="row" id="stone-modal-pat-row"><span data-i18n="stone_pattern_color">Колір патерну:</span><span class="val"><span class="color-dots-wrap" id="stone-modal-pat-dots"></span></span></div>
+                <div class="row" id="stone-modal-pat-mod-row"><span data-i18n="stone_pattern_mod">Модифікатор патерну:</span><span class="val" id="stone-modal-pat-mod">---</span></div>
+                <div class="row hidden" id="stone-modal-glow-row"><span data-i18n="stone_glow">Світіння:</span><span class="val"><span class="color-dots-wrap" id="stone-modal-glow-dots"></span></span></div>
+                <div class="row" id="stone-modal-obtained-row"><span data-i18n="stone_obtained">Отримано:</span><span class="val" id="stone-modal-obtained">---</span></div>
             </div>
         </div>
         <div class="modal-actions">
-            <button class="btn-secondary" type="button" data-close-modal="stone-modal" data-i18n="btn_close">Закрити</button>
-            <button class="btn-primary no-top-margin" id="reveal-activate-btn" type="button" data-i18n="btn_activate">Активувати</button>
+            <button class="btn btn-secondary" type="button" data-close-modal="stone-modal" data-i18n="btn_close">Закрити</button>
+            <button class="btn btn-primary" id="stone-modal-activate" type="button">Активувати</button>
         </div>
+        <button class="btn btn-ghost-danger hidden" id="stone-modal-delete" type="button" data-i18n="btn_delete_stone">🗑 Видалити камінь</button>
     </div>
 </div>
 
 <!-- ===== МОДАЛКА: НАЛАШТУВАННЯ ===== -->
-<div class="modal-overlay" id="settings-modal" role="dialog" aria-modal="true">
-    <form class="modal glass" id="settings-form" novalidate>
+<div class="modal-overlay" id="settings-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <form class="modal glass" id="settings-form" tabindex="-1" novalidate>
         <h3 data-i18n="settings_title">Налаштування</h3>
         <div class="hint"><span data-i18n="settings_user">Користувач: </span><strong id="settings-username">---</strong></div>
+        <input type="text" class="visually-hidden" autocomplete="username" tabindex="-1" aria-hidden="true">
         <div class="field">
             <input type="password" id="settings-old-pass" data-i18n-placeholder="ph_old_password" placeholder="Старий пароль" autocomplete="current-password">
         </div>
@@ -211,139 +234,97 @@
             <input type="password" id="settings-new-pass" data-i18n-placeholder="ph_new_password" placeholder="Новий пароль" autocomplete="new-password">
         </div>
         <div class="modal-actions">
-            <button class="btn-secondary" type="button" data-close-modal="settings-modal" data-i18n="btn_cancel">Скасувати</button>
-            <button class="btn-primary no-top-margin" type="submit" data-i18n="btn_change_pass">Змінити пароль</button>
+            <button class="btn btn-secondary" type="button" data-close-modal="settings-modal" data-i18n="btn_cancel">Скасувати</button>
+            <button class="btn btn-primary" id="settings-submit" type="submit" data-i18n="btn_change_pass">Змінити пароль</button>
         </div>
-        <button class="btn-wipe hidden" id="wipe-btn" type="button" data-i18n="btn_wipe">⚠ Вайп</button>
-        <div class="version-line">v1.2.0</div>
+        <button class="btn btn-danger hidden" id="wipe-btn" type="button" data-i18n="btn_wipe">⚠ Вайп</button>
+        <div class="version-line app-version">v1.3.0</div>
     </form>
 </div>
 
 <!-- ===== МОДАЛКА: МІЙ ПРОФІЛЬ ===== -->
-<div class="modal-overlay" id="my-profile-modal" role="dialog" aria-modal="true">
-    <div class="modal glass">
+<div class="modal-overlay" id="my-profile-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal glass" tabindex="-1">
         <h3 data-i18n="profile_title">Мій профіль</h3>
         <div class="profile-header">
             <div class="profile-avatar" id="profile-avatar">?</div>
             <div class="profile-name" id="profile-name">---</div>
-            <div class="profile-sub" id="profile-created">---</div>
+            <div class="profile-sub" id="profile-created"></div>
             <div class="profile-rarity-pills" id="profile-rarity-pills"></div>
         </div>
-
         <div class="profile-section">
             <h4 data-i18n="profile_active_stone">Активний камінь</h4>
-            <div class="active-stone-slot clickable" id="active-stone-slot">
-                <div class="empty-msg" data-i18n="profile_no_stone">Немає активного каменю</div>
-            </div>
+            <div class="active-stone-slot" id="active-stone-slot"></div>
             <div class="note" data-i18n="profile_active_note">Активний камінь визначає стиль ваших повідомлень у чаті.</div>
-            <button class="btn-danger-outline hidden" id="deactivate-stone-btn" type="button" data-i18n="btn_deactivate_stone">Зняти активний камінь</button>
+            <button class="btn btn-danger-outline hidden" id="deactivate-stone-btn" type="button" data-i18n="btn_deactivate_stone">Зняти активний камінь</button>
         </div>
-
         <div class="profile-section">
             <h4 data-i18n="profile_preview">Попередній перегляд</h4>
-            <div class="profile-preview-bubble" id="profile-preview">
+            <div class="profile-preview-bubble bubble" id="profile-preview">
                 <div class="bubble-pattern" id="profile-preview-pattern"></div>
-                <div class="bubble-text" id="profile-preview-text" data-i18n="profile_preview_text">Привіт! Це моє повідомлення.</div>
+                <div class="bubble-text" data-i18n="profile_preview_text">Привіт! Це моє повідомлення.</div>
             </div>
         </div>
-
         <div class="modal-actions">
-            <button class="btn-secondary" type="button" data-close-modal="my-profile-modal" data-i18n="btn_close">Закрити</button>
+            <button class="btn btn-secondary" type="button" data-close-modal="my-profile-modal" data-i18n="btn_close">Закрити</button>
         </div>
     </div>
 </div>
 
 <!-- ===== МОДАЛКА: ЧУЖИЙ ПРОФІЛЬ ===== -->
-<div class="modal-overlay" id="other-profile-modal" role="dialog" aria-modal="true">
-    <div class="modal glass">
+<div class="modal-overlay" id="other-profile-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal glass" tabindex="-1">
         <h3 data-i18n="profile_other_title">Профіль гравця</h3>
         <div class="profile-header">
             <div class="profile-avatar" id="other-avatar">?</div>
             <div class="profile-name" id="other-name">---</div>
-            <div class="profile-sub" id="other-created">---</div>
+            <div class="profile-sub" id="other-created"></div>
             <div class="profile-rarity-pills" id="other-rarity-pills"></div>
         </div>
         <div class="profile-section">
             <h4 data-i18n="profile_active_stone">Активний камінь</h4>
-            <div class="active-stone-slot clickable" id="other-active-stone">
-                <div class="empty-msg" data-i18n="profile_no_stone">Немає активного каменю</div>
-            </div>
-            <div class="note" data-i18n="profile_active_hint">Натисніть на камінь, щоб побачити деталі.</div>
+            <div class="active-stone-slot" id="other-active-stone"></div>
+            <div class="note" id="other-active-hint" data-i18n="profile_active_hint">Натисніть на камінь, щоб побачити деталі.</div>
         </div>
         <div class="modal-actions">
-            <button class="btn-secondary" type="button" data-close-modal="other-profile-modal" data-i18n="btn_close">Закрити</button>
+            <button class="btn btn-secondary" type="button" data-close-modal="other-profile-modal" data-i18n="btn_close">Закрити</button>
         </div>
     </div>
 </div>
 
 <!-- ===== МОДАЛКА: ШАНСИ ===== -->
-<div class="modal-overlay" id="chances-modal" role="dialog" aria-modal="true">
-    <div class="modal glass">
+<div class="modal-overlay" id="chances-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal glass" tabindex="-1">
         <h3 data-i18n="chances_title">Шанси рідкості</h3>
         <table class="chances-table">
             <thead>
                 <tr>
                     <th data-i18n="chances_rarity">Рідкість</th>
+                    <th></th>
                     <th data-i18n="chances_chance">Шанс</th>
                 </tr>
             </thead>
-            <tbody>
-                <tr><td><span class="rarity-badge rarity-common" data-i18n="rarity_common">Звичайний</span></td><td>60%</td></tr>
-                <tr><td><span class="rarity-badge rarity-rare" data-i18n="rarity_rare">Рідкісний</span></td><td>25%</td></tr>
-                <tr><td><span class="rarity-badge rarity-epic" data-i18n="rarity_epic">Епічний</span></td><td>11%</td></tr>
-                <tr><td><span class="rarity-badge rarity-legendary" data-i18n="rarity_legendary">Легендарний</span></td><td>3.5%</td></tr>
-                <tr><td><span class="rarity-badge rarity-mythic" data-i18n="rarity_mythic">Міфічний</span></td><td>0.5%</td></tr>
-            </tbody>
+            <tbody id="chances-body"></tbody>
         </table>
         <div class="hint" data-i18n="chances_note">Вища рідкість відкриває нові патерни, анімовані модифікатори та світіння.</div>
         <div class="modal-actions">
-            <button class="btn-secondary" type="button" data-close-modal="chances-modal" data-i18n="btn_close">Закрити</button>
+            <button class="btn btn-secondary" type="button" data-close-modal="chances-modal" data-i18n="btn_close">Закрити</button>
         </div>
     </div>
 </div>
 
-<!-- ===== МОДАЛКА: ДЕТАЛІ КАМЕНЮ ===== -->
-<div class="modal-overlay" id="stone-detail-modal" role="dialog" aria-modal="true">
-    <div class="modal glass">
-        <h3 data-i18n="stone_details_title">Деталі каменю</h3>
-        <div class="stone-reveal">
-            <div class="stone-big-preview" id="detail-preview">
-                <div class="bubble-pattern" id="detail-pattern"></div>
-            </div>
-            <div class="stone-title marquee-container" id="detail-name-container">
-                <span class="marquee-text" id="detail-name">---</span>
-            </div>
-            <div class="stone-details">
-                <div class="row"><span data-i18n="stone_rarity">Рідкість:</span><span class="val"><span id="detail-rarity" class="rarity-badge">---</span></span></div>
-                <div class="row"><span data-i18n="stone_base_color">Колір бази:</span><span class="val"><span class="color-dots-wrap" id="detail-base-dots"></span></span></div>
-                <div class="row"><span data-i18n="stone_pattern">Патерн:</span><span class="val" id="detail-pattern-name">---</span></div>
-                <div class="row"><span data-i18n="stone_pattern_color">Колір патерну:</span><span class="val"><span class="color-dots-wrap" id="detail-pat-dots"></span></span></div>
-                <div class="row"><span data-i18n="stone_base_mod">Модифікатор бази:</span><span class="val" id="detail-base-mod">---</span></div>
-                <div class="row"><span data-i18n="stone_pattern_mod">Модифікатор патерну:</span><span class="val" id="detail-pat-mod">---</span></div>
-                <div class="row hidden" id="detail-glow-row"><span data-i18n="stone_glow">Світіння:</span><span class="val"><span class="color-dots-wrap" id="detail-glow-dots"></span></span></div>
-                <div class="row"><span data-i18n="stone_obtained">Отримано:</span><span class="val" id="detail-obtained">---</span></div>
-            </div>
-        </div>
-        <div class="modal-actions" id="stone-detail-actions">
-            <button class="btn-secondary" type="button" data-close-modal="stone-detail-modal" data-i18n="btn_close">Закрити</button>
-            <button class="btn-primary no-top-margin" id="detail-activate-btn" type="button" data-i18n="btn_activate">Активувати</button>
-        </div>
-        <button class="btn-danger-outline hidden" id="detail-delete-btn" type="button" data-i18n="btn_delete_stone">🗑 Видалити камінь</button>
-    </div>
-</div>
-
-<!-- ===== МОДАЛКА: ВАЙП (підтвердження) ===== -->
-<div class="modal-overlay" id="wipe-confirm-modal" role="dialog" aria-modal="true">
-    <div class="modal glass">
-        <h3 data-i18n="wipe_title">⚠ Вайп</h3>
-        <div class="hint" data-i18n="wipe_warning">Це видалить ВЕСЬ чат для всіх гравців і очистить ваш інвентар. Дію не можна скасувати!</div>
+<!-- ===== МОДАЛКА: ПІДТВЕРДЖЕННЯ ===== -->
+<div class="modal-overlay" id="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-hidden="true">
+    <div class="modal glass modal-small" tabindex="-1">
+        <h3 id="confirm-title">---</h3>
+        <div class="hint" id="confirm-message"></div>
         <div class="modal-actions">
-            <button class="btn-secondary" type="button" data-close-modal="wipe-confirm-modal" data-i18n="btn_cancel">Скасувати</button>
-            <button class="btn-wipe flex-1" id="confirm-wipe-btn" type="button">⚠ ВАЙП</button>
+            <button class="btn btn-secondary" type="button" data-close-modal="confirm-modal" data-i18n="btn_cancel">Скасувати</button>
+            <button class="btn btn-danger" id="confirm-ok-btn" type="button">OK</button>
         </div>
     </div>
 </div>
 
-<script type="module" src="./app.js"></script>
+<script type="module" src="./js/main.js?v=1.3.0"></script>
 </body>
 </html>
