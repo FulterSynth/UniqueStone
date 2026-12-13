@@ -2,7 +2,7 @@
    КОНФІГУРАЦІЯ
    Версію треба міняти ОДНОЧАСНО тут і в index.html (meta name="version").
    ========================================================================== */
-export const APP_VERSION = "1.4.1";
+export const APP_VERSION = "1.4.2";
 
 export const DIG_COOLDOWN_MS = 12 * 60 * 60 * 1000;
 export const USERNAME_REGEX = /^[a-zA-Z0-9_-]{3,20}$/;
@@ -24,12 +24,12 @@ export const ADMINS = {
 };
 
 export const firebaseConfig = {
-    apiKey: "AIzaSyDGltUohufVAc-FMIbO1sIvpd6xWSiaKdU",
-    authDomain: "uniquestone.firebaseapp.com",
-    databaseURL: "https://uniquestone-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "uniquestone",
-    storageBucket: "uniquestone.firebasestorage.app",
-    messagingSenderId: "114557024409",
-    appId: "1:114557024409:web:23f1e0ad213e9cf7d2e008",
-    measurementId: "G-TZ6SZXTJTF"
+    apiKey: "AIzaSyDrQeerlWPJ0d_gZ3acvW54FQmihdAQqK4",
+    authDomain: "kovel-game.firebaseapp.com",
+    databaseURL: "https://kovel-game-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "kovel-game",
+    storageBucket: "kovel-game.firebasestorage.app",
+    messagingSenderId: "1028978690479",
+    appId: "1:1028978690479:web:fb80bd79d2ef0a2225c75a",
+    measurementId: "G-SHMWL660YS"
 };
