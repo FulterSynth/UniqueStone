@@ -11,12 +11,12 @@
       "$uid": {
         ".read": "auth != null",
         ".write": "auth != null && auth.uid === $uid && !data.exists()",
-        ".validate": "newData.isString() && newData.parent().parent().child('users').child(newData.val()).child('uid').val() === auth.uid"
+        ".validate": "newData.isString() && newData.parent().parent().child('users').child(newData.val()).child('uid').val() === auth.uid && auth.token.email === newData.val().toLowerCase() + '@players.uniquestone.app'"
       }
     },
     "users": {
       "$name": {
-        ".write": "auth != null && ((data.exists() && data.child('uid').val() === auth.uid) || (!data.child('uid').exists() && newData.child('uid').val() === auth.uid))",
+        ".write": "auth != null && ((data.exists() && data.child('uid').val() === auth.uid) || (!data.child('uid').exists() && newData.child('uid').val() === auth.uid && auth.token.email === $name.toLowerCase() + '@players.uniquestone.app'))",
         ".validate": "$name.matches(/^[a-zA-Z0-9_-]{3,20}$/)",
         "uid": {
           ".read": "auth != null",
@@ -45,7 +45,7 @@
           }
         },
         "password": {
-          ".read": true
+          ".read": "auth != null && auth.token.email === $name.toLowerCase() + '@players.uniquestone.app'"
         },
         "lastMint": {
           ".validate": "newData.isString() && newData.parent().child('inventory').child(newData.val()).exists()"

@@ -169,20 +169,27 @@ async function firebaseLogin(user, pass) {
     }
 
     // Акаунта в Firebase Auth немає — можливо, це старий акаунт. Мігруємо.
-    const hash = await sha256(pass);
-    if (!(await legacyHashMatches(user, hash))) throw new AuthError("toast_wrong_creds");
+    // Спершу створюємо акаунт Auth: правила бази дозволяють читати старий хеш
+    // лише власнику відповідного технічного e-mail.
+    let cred;
     try {
-        const cred = await createUserWithEmailAndPassword(auth, emailFor(user), authPassword(pass));
-        return await linkProfile(user, cred.user.uid);
+        cred = await createUserWithEmailAndPassword(auth, emailFor(user), authPassword(pass));
     } catch (err) {
-        // Короткий старий пароль або вимкнений провайдер — входимо по-старому.
-        if (err.code === "auth/weak-password" || PROVIDER_DISABLED.has(err.code) || err.code === "auth/email-already-in-use") {
-            if (PROVIDER_DISABLED.has(err.code)) enableLegacyMode();
-            saveLegacySession(user, hash);
-            return user;
+        if (err.code === "auth/email-already-in-use") throw new AuthError("toast_wrong_creds");
+        if (PROVIDER_DISABLED.has(err.code)) {
+            enableLegacyMode();
+            return legacyLogin(user, pass);
         }
         throw err;
     }
+    let linked = null;
+    try {
+        if (await legacyHashMatches(user, await sha256(pass))) linked = await linkProfile(user, cred.user.uid);
+    } finally {
+        if (!linked) await deleteUser(cred.user).catch(() => signOut(auth).catch(() => {}));
+    }
+    if (!linked) throw new AuthError("toast_wrong_creds");
+    return linked;
 }
 
 async function firebaseRegister(user, pass) {
