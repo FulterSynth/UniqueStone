@@ -21,8 +21,24 @@ export const auth = getAuth(app);
 export const dbRef = (path) => ref(db, path);
 
 /** Прочитати значення за шляхом (null, якщо нічого немає). */
+/**
+ * Обмеження часу для запиту до бази. Якщо Realtime Database не створена або
+ * недоступна, SDK може чекати вічно — тоді показуємо зрозумілу помилку.
+ */
+export function withTimeout(promise, ms = 12000) {
+    let timer;
+    const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+            const err = new Error("Database timeout");
+            err.code = "db/timeout";
+            reject(err);
+        }, ms);
+    });
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 export async function readValue(path) {
-    const snap = await get(ref(db, path));
+    const snap = await withTimeout(get(ref(db, path)));
     return snap.exists() ? snap.val() : null;
 }
 

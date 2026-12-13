@@ -15,7 +15,7 @@ import {
     USERNAME_REGEX, MIN_PASSWORD_LENGTH, LEGACY_MIN_PASSWORD_LENGTH, AUTH_EMAIL_DOMAIN
 } from "./config.js";
 import {
-    auth, dbRef, readValue, set, update, runTransaction,
+    auth, dbRef, readValue, set, update, runTransaction, withTimeout,
     onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
     signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider, deleteUser
 } from "./firebase.js";
@@ -168,11 +168,11 @@ async function linkProfile(user, uid) {
     const profileUid = await withAuthRetry(() => readValue(`users/${user}/uid`));
     if (profileUid && profileUid !== uid) throw new AuthError("toast_wrong_creds");
 
-    await withAuthRetry(() => update(dbRef(), {
+    await withAuthRetry(() => withTimeout(update(dbRef(), {
         [`users/${user}/uid`]: uid,
         [`users/${user}/password`]: null, // старий хеш більше не потрібен
         [`uids/${uid}`]: user
-    }));
+    })));
     return user;
 }
 
@@ -189,7 +189,7 @@ async function firebaseLogin(user, pass) {
     } catch (err) {
         if (PROVIDER_DISABLED.has(err.code)) {
             enableLegacyMode();
-            return legacyLogin(user, pass);
+            return legacyLogin(user, pass).catch(() => { throw new AuthError("toast_auth_disabled"); });
         }
         if (!BAD_CREDENTIALS.has(err.code)) throw err;
         disableLegacyMode();
@@ -226,7 +226,7 @@ async function firebaseRegister(user, pass) {
     } catch (err) {
         if (PROVIDER_DISABLED.has(err.code)) {
             enableLegacyMode();
-            return legacyRegister(user, pass);
+            return legacyRegister(user, pass).catch(() => { throw new AuthError("toast_auth_disabled"); });
         }
         if (err.code === "auth/email-already-in-use") throw new AuthError("toast_user_exists");
         if (err.code === "auth/weak-password") throw new AuthError("toast_pass_short");
@@ -245,10 +245,10 @@ async function firebaseRegister(user, pass) {
         if (takenAt !== null || takenUid !== null) throw new AuthError("toast_user_exists");
         try {
             // Профіль і зв'язок uid -> логін записуємо однією атомарною операцією.
-            await update(dbRef(), {
+            await withTimeout(update(dbRef(), {
                 [`users/${user}`]: { uid, createdAt: now, lastOnline: now, lastDig: 0 },
                 [`uids/${uid}`]: user
-            });
+            }));
         } catch (err) {
             // Правила бази забороняють перезапис чужого запису.
             if (String(err?.code || err?.message).toLowerCase().includes("permission")) {
@@ -405,6 +405,11 @@ export function showAuthError(err) {
         toast("error", t("toast_too_many"));
     } else if (err?.code === "auth/network-request-failed") {
         toast("error", t("toast_offline"));
+    } else if (err?.code === "db/timeout") {
+        toast("error", t("toast_db_timeout"));
+    } else if (/permission[_ ]denied/i.test(`${err?.code || ""} ${err?.message || ""}`)) {
+        console.error(err);
+        toast("error", t("toast_rules_denied"));
     } else {
         console.error(err);
         toast("error", errorText(err));
