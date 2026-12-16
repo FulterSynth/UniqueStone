@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <!-- Версію міняти одночасно тут і в js/config.js (APP_VERSION) -->
-    <meta name="version" content="1.4.4">
+    <meta name="version" content="1.5.0">
     <meta name="description" content="UniqueStone — колекціонуй унікальні камені та стилізуй свої повідомлення в чаті.">
     <meta name="theme-color" content="#0d0b1f">
     <title>UniqueStone</title>
@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap">
-    <link rel="stylesheet" href="./css/styles.css?v=1.4.4">
+    <link rel="stylesheet" href="./css/styles.css?v=1.5.0">
 </head>
 <body class="booting">
 
@@ -63,7 +63,7 @@
         <button id="auth-btn" class="btn btn-primary" type="submit">Увійти</button>
         <button class="auth-toggle" id="auth-toggle-mode" type="button">Ще немає акаунта? Зареєструватись</button>
         <button class="auth-toggle subtle" id="auth-toggle-pass" type="button">Змінити пароль</button>
-        <div class="version app-version">v1.4.4</div>
+        <div class="version app-version">v1.5.0</div>
     </form>
 </div>
 
@@ -238,6 +238,11 @@
                 <span class="marquee-text" id="stone-modal-name">---</span>
             </div>
             <span id="stone-modal-rarity" class="rarity-badge big">---</span>
+            <div class="stone-gift-note hidden" id="stone-modal-gift">
+                <div class="gift-for" id="stone-modal-gift-for"></div>
+                <div class="gift-desc" id="stone-modal-gift-desc"></div>
+                <div class="gift-rule" data-i18n="stone_gift_note">Іменний подарунок не можна обміняти чи переплавити в Кузні.</div>
+            </div>
             <div class="stone-details">
                 <div class="row"><span data-i18n="stone_base_color">Колір бази:</span><span class="val"><span class="color-dots-wrap" id="stone-modal-base-dots"></span></span></div>
                 <div class="row"><span data-i18n="stone_base_mod">Модифікатор бази:</span><span class="val" id="stone-modal-base-mod">---</span></div>
@@ -273,7 +278,7 @@
             <button class="btn btn-primary" id="settings-submit" type="submit" data-i18n="btn_change_pass">Змінити пароль</button>
         </div>
         <button class="btn btn-danger hidden" id="wipe-btn" type="button" data-i18n="btn_wipe">⚠ Вайп</button>
-        <div class="version-line app-version">v1.4.4</div>
+        <div class="version-line app-version">v1.5.0</div>
     </form>
 </div>
 
@@ -328,6 +333,10 @@
         <div class="profile-section">
             <h4><span data-i18n="profile_achievements">Досягнення</span> <span class="ach-count" id="other-ach-count"></span></h4>
             <div class="ach-grid" id="other-achievements"></div>
+        </div>
+        <div class="admin-grant hidden" id="other-admin-grant">
+            <h4 data-i18n="admin_grant_title">Адмін: видати унікальний камінь</h4>
+            <div class="grant-list" id="other-grant-list"></div>
         </div>
         <div class="modal-actions">
             <button class="btn btn-secondary" type="button" data-close-modal="other-profile-modal" data-i18n="btn_close">Закрити</button>
@@ -392,6 +401,6 @@
     </div>
 </div>
 
-<script type="module" src="./js/main.js?v=1.4.4"></script>
+<script type="module" src="./js/main.js?v=1.5.0"></script>
 </body>
 </html>

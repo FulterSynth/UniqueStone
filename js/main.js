@@ -14,7 +14,7 @@ import {
     $, toast, errorText, openModal, closeModal, closeTopModal, closeAllModals, onModalClose,
     initConfirmDialog, confirmDialog, closeColorTooltip, isColorTooltipOpen, refreshMarquees, paintAvatar
 } from "./ui.js";
-import { initStoneModal } from "./stone-modal.js";
+import { initStoneModal, showStone } from "./stone-modal.js";
 import { initMine } from "./mine.js";
 import { initInventory } from "./inventory.js";
 import { initChat, closeCtxMenu, isCtxMenuOpen, clearChatLocally } from "./chat.js";
@@ -89,6 +89,21 @@ async function enterApp(username) {
     switchTab("mine");
     emit("login");
     emit("inventory");
+    revealNewGifts();
+}
+
+/* ---------- Подарунки ---------- */
+/** Показати урочисте відкриття унікального каменю, який гравець ще не бачив. */
+function revealNewGifts() {
+    const key = `us_seen_gifts_${state.username}`;
+    let seen = [];
+    try { seen = JSON.parse(localStorage.getItem(key) || "[]"); } catch { seen = []; }
+    if (!Array.isArray(seen)) seen = [];
+    const gift = Object.values(state.inventory).find((s) => s.uniqueKey && !seen.includes(s.id));
+    if (!gift) return;
+    seen.push(gift.id);
+    try { localStorage.setItem(key, JSON.stringify(seen)); } catch { /* приватний режим */ }
+    setTimeout(() => showStone(gift, "gift"), 600);
 }
 
 async function logout() {

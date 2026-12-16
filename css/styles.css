@@ -55,6 +55,7 @@
     --rarity-epic: #a78bfa;
     --rarity-legendary: #fbbf24;
     --rarity-mythic: #f43f5e;
+    --rarity-unique: #ff5fa2;
 }
 
 /* ===== 2. БАЗА ===== */
@@ -921,6 +922,7 @@ body.in-app .lang-btn-corner { display: none; }
 [data-rarity="epic"]      { --rc: var(--rarity-epic); }
 [data-rarity="legendary"] { --rc: var(--rarity-legendary); }
 [data-rarity="mythic"]    { --rc: var(--rarity-mythic); }
+[data-rarity="unique"]    { --rc: var(--rarity-unique); }
 
 .inv-card .stone-preview {
     position: relative;
@@ -985,6 +987,24 @@ body.in-app .lang-btn-corner { display: none; }
     background: linear-gradient(90deg, rgba(244, 63, 94, 0.45), rgba(168, 85, 247, 0.45));
     color: #fecdd3;
     animation: mythicPulse 2s ease-in-out infinite;
+}
+
+.rarity-unique {
+    background: linear-gradient(90deg, #ff5fa2, #ffb3d4, #ff5fa2);
+    background-size: 200% 100%;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(160, 20, 80, 0.6);
+    animation: uniqueBadge 3s linear infinite, uniqueGlow 2s ease-in-out infinite;
+}
+.rarity-unique::before { content: "🎀 "; }
+
+@keyframes uniqueBadge {
+    from { background-position: 0% 50%; }
+    to   { background-position: 200% 50%; }
+}
+@keyframes uniqueGlow {
+    0%, 100% { box-shadow: 0 0 8px rgba(255, 95, 162, 0.55); }
+    50%      { box-shadow: 0 0 20px rgba(255, 95, 162, 0.95); }
 }
 
 @keyframes mythicPulse {
@@ -1319,6 +1339,7 @@ body.in-app .lang-btn-corner { display: none; }
 #stone-modal[data-rarity="epic"] .stone-modal      { --rc: var(--rarity-epic); }
 #stone-modal[data-rarity="legendary"] .stone-modal { --rc: var(--rarity-legendary); }
 #stone-modal[data-rarity="mythic"] .stone-modal    { --rc: var(--rarity-mythic); }
+#stone-modal[data-rarity="unique"] .stone-modal    { --rc: var(--rarity-unique); }
 
 .stone-modal {
     border-color: color-mix(in srgb, var(--rc) 45%, transparent);
@@ -1835,6 +1856,7 @@ body.modal-open .bottom-nav { pointer-events: none; }
 :is(.pick-card, .stone-chip, .forge-slot, .forge-result)[data-rarity="epic"]      { --rc: var(--rarity-epic); }
 :is(.pick-card, .stone-chip, .forge-slot, .forge-result)[data-rarity="legendary"] { --rc: var(--rarity-legendary); }
 :is(.pick-card, .stone-chip, .forge-slot, .forge-result)[data-rarity="mythic"]    { --rc: var(--rarity-mythic); }
+:is(.pick-card, .stone-chip, .forge-slot, .forge-result)[data-rarity="unique"]    { --rc: var(--rarity-unique); }
 
 /* --- Досягнення --- */
 .ach-count { margin-left: 6px; color: var(--cyan-light); letter-spacing: 0; }
@@ -1868,3 +1890,53 @@ body.modal-open .bottom-nav { pointer-events: none; }
     .forge-bench { gap: 8px; padding: 18px 10px; }
     .forge-slots { gap: 6px; }
 }
+
+/* ===== 17. УНІКАЛЬНІ КАМЕНІ ===== */
+/* Мордочка киці поверх плитки із сердечками й бантиками */
+.pattern-kitty::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("../img/kitty-face.svg") center 58% / 72% auto no-repeat;
+    filter: drop-shadow(0 4px 6px rgba(160, 20, 80, 0.35));
+    animation: kittyBob 3.2s ease-in-out infinite;
+}
+@keyframes kittyBob {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50%      { transform: translateY(-4%) rotate(3deg); }
+}
+
+/* У бульбашці чату киця сидить праворуч, текст її не перекриває */
+.bubble.stone-kitty { padding-right: 52px; }
+.bubble .pattern-kitty { opacity: 1; }
+.bubble .pattern-kitty::before {
+    background-position: right 6px center;
+    background-size: 40px auto;
+    animation-duration: 2.4s;
+}
+.stone-chip .pattern-kitty::before,
+.pick-preview .pattern-kitty::before { background-size: 86% auto; }
+
+.stone-gift-note {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(255, 95, 162, 0.2), rgba(255, 179, 212, 0.12));
+    border: 1px solid rgba(255, 95, 162, 0.45);
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.45;
+}
+.stone-gift-note .gift-for { font-weight: 800; color: #ffb3d4; }
+.stone-gift-note .gift-desc { margin-top: 4px; color: #fde7f1; }
+.stone-gift-note .gift-rule { margin-top: 6px; font-size: 11.5px; color: var(--text-muted); }
+
+.admin-grant {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px dashed rgba(255, 95, 162, 0.5);
+    background: rgba(255, 95, 162, 0.06);
+}
+.admin-grant h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; color: #ffb3d4; }
+.admin-grant .grant-list { display: flex; flex-wrap: wrap; gap: 8px; }

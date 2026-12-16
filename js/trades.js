@@ -9,7 +9,7 @@
    Усі переходи перевіряються в database.rules.json.
    ========================================================================== */
 import { t } from "./i18n.js";
-import { normalizeStone, serializeStone, getStoneName } from "./stones.js";
+import { normalizeStone, serializeStone, getStoneName, isTransferable } from "./stones.js";
 import { state, on, emit, getStones } from "./state.js";
 import {
     dbRef, update, readValue, query, orderByChild, equalTo, onValue, serverTimestamp
@@ -328,7 +328,7 @@ function stop() {
 function renderOffer() {
     if (!offer) return;
     $("trade-modal-title").textContent = t("trade_modal_title", { name: offer.to });
-    const mine = getStones().sort(byRarityThenDate);
+    const mine = getStones().filter(isTransferable).sort(byRarityThenDate);
     $("trade-give-empty").classList.toggle("hidden", mine.length > 0);
     fillPickGrid($("trade-give-grid"), mine, (s) => ({ selected: s.id === offer.give, active: s.id === state.activeStoneId }));
     $("trade-want-empty").classList.toggle("hidden", offer.theirStones.length > 0);
@@ -351,7 +351,7 @@ export async function openTradeModal(username) {
         const raw = await readValue(`users/${username}/inventory`);
         const theirStones = Object.entries(raw || {})
             .map(([id, s]) => normalizeStone(s, id))
-            .filter(Boolean)
+            .filter((s) => s && isTransferable(s))
             .sort(byRarityThenDate);
         offer = { to: username, theirStones, give: null, want: null };
         renderOffer();

@@ -3,7 +3,7 @@
    ========================================================================== */
 import { t } from "./i18n.js";
 import {
-    getStoneName, getBaseColors, getPatternColors, getPatternLabel, getModLabel
+    getStoneName, getBaseColors, getPatternColors, getPatternLabel, getModLabel, getUniqueDescription
 } from "./stones.js";
 import { paintStone } from "./stone-render.js";
 import { state, on, emit } from "./state.js";
@@ -15,7 +15,7 @@ import {
 
 const MODAL_ID = "stone-modal";
 
-/** mode: "reveal" (щойно викопаний), "own" (з інвентарю), "other" (чужий). */
+/** mode: "reveal" (щойно викопаний), "gift" (новий подарунок), "own" (з інвентарю), "other" (чужий). */
 let current = { stone: null, mode: "own" };
 
 export function showStone(stone, mode = "own") {
@@ -24,7 +24,7 @@ export function showStone(stone, mode = "own") {
     render();
     const modal = $(MODAL_ID);
     modal.classList.remove("reveal-burst");
-    if (mode === "reveal") {
+    if (mode === "reveal" || mode === "gift") {
         void modal.offsetWidth; // перезапуск анімації
         modal.classList.add("reveal-burst");
     }
@@ -39,11 +39,16 @@ function render() {
     const isActive = isOwn && stone.id === state.activeStoneId;
 
     $(MODAL_ID).dataset.rarity = stone.rarity;
-    $("stone-modal-title").textContent = t(mode === "reveal" ? "stone_found" : "stone_details_title");
+    const titleKey = mode === "gift" ? "gift_title" : mode === "reveal" ? "stone_found" : "stone_details_title";
+    $("stone-modal-title").textContent = t(titleKey);
     paintStone($("stone-modal-preview"), $("stone-modal-pattern"), stone);
 
     $("stone-modal-name").textContent = getStoneName(stone);
     setRarityBadge($("stone-modal-rarity"), stone.rarity);
+    const giftDesc = getUniqueDescription(stone);
+    $("stone-modal-gift").classList.toggle("hidden", !giftDesc);
+    $("stone-modal-gift-for").textContent = stone.giftFor ? t("stone_gift_for", { name: stone.giftFor }) : "";
+    $("stone-modal-gift-desc").textContent = giftDesc;
     renderColorDots($("stone-modal-base-dots"), getBaseColors(stone));
     $("stone-modal-pattern-name").textContent = getPatternLabel(stone.pattern);
 

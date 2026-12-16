@@ -3,12 +3,14 @@
    ========================================================================== */
 import { USERNAME_REGEX } from "./config.js";
 import { t } from "./i18n.js";
-import { RARITY_KEYS_DESC, normalizeStone, getStoneName, getRarityLabel, countByRarity } from "./stones.js";
+import {
+    RARITY_KEYS_DESC, UNIQUE_STONES, normalizeStone, getStoneName, getRarityLabel, countByRarity, createUniqueStone
+} from "./stones.js";
 import { createStoneSurface, paintStone } from "./stone-render.js";
 import { state, on, getStones, getActiveStone } from "./state.js";
-import { readValue } from "./firebase.js";
+import { readValue, dbRef, update } from "./firebase.js";
 import {
-    $, toast, openModal, isModalOpen, onModalClose, createRarityBadge, formatDate, paintAvatar
+    $, toast, errorText, confirmDialog, openModal, isModalOpen, onModalClose, createRarityBadge, formatDate, paintAvatar
 } from "./ui.js";
 import { showStone, setActiveStone } from "./stone-modal.js";
 import { renderAchievementGrid, getUnlocked, loadAchievements } from "./achievements.js";
@@ -82,6 +84,53 @@ function renderOtherProfile() {
     renderStoneSlot($("other-active-stone"), other.activeStone);
     $("other-active-hint").classList.toggle("hidden", !other.activeStone);
     renderAchievementGrid($("other-achievements"), $("other-ach-count"), other.achievements);
+    renderAdminGrant();
+}
+
+/* ---------- Адмін: видача унікальних каменів ---------- */
+function renderAdminGrant() {
+    const box = $("other-admin-grant");
+    box.classList.toggle("hidden", !state.isAdmin);
+    if (!state.isAdmin) return;
+    const list = $("other-grant-list");
+    list.replaceChildren();
+    for (const key of Object.keys(UNIQUE_STONES)) {
+        const preview = normalizeStone({ rarity: "unique", uniqueKey: key, ...UNIQUE_STONES[key].stone });
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-primary";
+        btn.dataset.unique = key;
+        btn.textContent = getStoneName(preview);
+        list.appendChild(btn);
+    }
+}
+
+async function grantUnique(key) {
+    if (!other || !state.isAdmin) return;
+    const username = other.username;
+    const stoneName = getStoneName(normalizeStone({ rarity: "unique", uniqueKey: key, ...UNIQUE_STONES[key].stone }));
+    if (other.stones.some((s) => s.uniqueKey === key)) {
+        toast("info", t("toast_already_has", { name: username, stone: stoneName }));
+        return;
+    }
+    const ok = await confirmDialog({
+        title: t("admin_grant_confirm_title"),
+        message: t("admin_grant_confirm", { name: username, stone: stoneName }),
+        confirmText: t("btn_grant"),
+        danger: false
+    });
+    if (!ok) return;
+    const stone = createUniqueStone(key, username);
+    try {
+        await update(dbRef(), { [`users/${username}/inventory/${stone.id}`]: stone });
+        if (other?.username === username) {
+            other.stones.push(normalizeStone(stone));
+            renderOtherProfile();
+        }
+        toast("success", t("toast_granted", { name: username, stone: stoneName }));
+    } catch (err) {
+        toast("error", errorText(err));
+    }
 }
 
 /** Відкрити профіль гравця (свій — відкриває "Мій профіль"). */
@@ -134,6 +183,10 @@ export function initProfile() {
     });
     $("other-trade-btn").addEventListener("click", () => {
         if (other) openTradeModal(other.username);
+    });
+    $("other-grant-list").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-unique]");
+        if (btn) grantUnique(btn.dataset.unique);
     });
     onModalClose("other-profile-modal", () => { other = null; });
 
