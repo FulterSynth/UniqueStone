@@ -140,6 +140,7 @@ function renderChances() {
     const body = $("chances-body");
     body.replaceChildren();
     for (const rarity of [...RARITY_KEYS_DESC].reverse()) {
+        if (!RARITIES[rarity].weight) continue; // унікальні не випадають у шахті
         const row = document.createElement("tr");
         const nameCell = document.createElement("td");
         nameCell.appendChild(createRarityBadge(rarity));

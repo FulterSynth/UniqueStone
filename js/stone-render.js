@@ -59,8 +59,16 @@ const PATTERNS = {
     spiral: {
         tiles: [[30, 30]],
         image: (c1, c2) => `repeating-radial-gradient(circle at 50% 50%, ${c1} 0 3px, ${c2} 3px 6px)`
+    },
+    // Унікальний: сердечка, бантики й іскорки (мордочка киці малюється в CSS).
+    kitty: {
+        tiles: [[56, 56]],
+        image: () => `url("img/kitty-tile.svg")`
     }
 };
+
+/** Класи поверхні, що вмикають особливий вигляд унікальних каменів. */
+const UNIQUE_CLASSES = ["stone-unique", "stone-kitty"];
 
 const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 const lcm = (a, b) => (a * b) / gcd(a, b);
@@ -75,7 +83,7 @@ function clearSurface(el) {
     el.style.backgroundSize = "";
     el.style.boxShadow = "";
     el.style.removeProperty("--glow");
-    el.classList.remove(...BASE_CLASSES, "has-glow");
+    el.classList.remove(...BASE_CLASSES, ...UNIQUE_CLASSES, "has-glow");
 }
 
 function clearPattern(el) {
@@ -168,6 +176,7 @@ export function paintStone(surfaceEl, patternEl, stone) {
     if (!stone) return;
     paintBase(surfaceEl, stone);
     paintGlow(surfaceEl, stone);
+    if (stone.uniqueKey) surfaceEl.classList.add("stone-unique", `stone-${stone.uniqueKey}`);
     if (patternEl) paintPattern(patternEl, stone);
 }
 

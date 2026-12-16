@@ -28,7 +28,9 @@ function renderFilters(allStones) {
     if (filter !== "all" && !counts[filter]) filter = "all";
 
     const chips = [["all", t("filter_all"), allStones.length]]
-        .concat(RARITY_KEYS_DESC.map((r) => [r, getRarityLabel(r), counts[r]]));
+        .concat(RARITY_KEYS_DESC
+            .filter((r) => r !== "unique" || counts[r]) // чіп "Унікальні" — лише якщо такі є
+            .map((r) => [r, getRarityLabel(r), counts[r]]));
 
     wrap.replaceChildren();
     for (const [key, label, count] of chips) {

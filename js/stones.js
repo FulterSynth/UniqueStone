@@ -8,7 +8,9 @@ export const RARITIES = {
     rare:      { order: 2, weight: 25,  color: "#38bdf8" },
     epic:      { order: 3, weight: 11,  color: "#a78bfa" },
     legendary: { order: 4, weight: 3.5, color: "#fbbf24" },
-    mythic:    { order: 5, weight: 0.5, color: "#f43f5e" }
+    mythic:    { order: 5, weight: 0.5, color: "#f43f5e" },
+    // Унікальні камені не випадають у шахті: їх видає адмін як іменний подарунок.
+    unique:    { order: 6, weight: 0,   color: "#ff5fa2" }
 };
 
 /** Рідкості від найрідкіснішої до найзвичайнішої. */
@@ -24,17 +26,22 @@ export const PATTERNS_BY_RARITY = {
     rare: RARE_PATTERNS,
     epic: EPIC_PATTERNS,
     legendary: LEGENDARY_PATTERNS,
-    mythic: LEGENDARY_PATTERNS
+    mythic: LEGENDARY_PATTERNS,
+    unique: LEGENDARY_PATTERNS
 };
 
-export const PATTERN_IDS = LEGENDARY_PATTERNS;
+/** Патерни, які бувають лише в унікальних каменів. */
+const UNIQUE_PATTERNS = ["kitty"];
+
+export const PATTERN_IDS = [...LEGENDARY_PATTERNS, ...UNIQUE_PATTERNS];
 
 export const BASE_MODS_BY_RARITY = {
     common:    ["solid"],
     rare:      ["solid", "gradient"],
     epic:      ["solid", "gradient", "shimmer"],
     legendary: ["solid", "gradient", "shimmer", "pulse"],
-    mythic:    ["solid", "gradient", "shimmer", "pulse", "wave"]
+    mythic:    ["solid", "gradient", "shimmer", "pulse", "wave"],
+    unique:    ["solid", "gradient", "shimmer", "pulse", "wave"]
 };
 
 export const PATTERN_MODS_BY_RARITY = {
@@ -42,7 +49,8 @@ export const PATTERN_MODS_BY_RARITY = {
     rare:      ["solid", "gradient"],
     epic:      ["solid", "gradient", "shimmer"],
     legendary: ["solid", "gradient", "shimmer", "pulse"],
-    mythic:    ["solid", "gradient", "shimmer", "pulse", "wave"]
+    mythic:    ["solid", "gradient", "shimmer", "pulse", "wave"],
+    unique:    ["solid", "gradient", "shimmer", "pulse", "wave"]
 };
 
 export const MOD_IDS = ["solid", "gradient", "shimmer", "pulse", "wave"];
@@ -85,14 +93,68 @@ const PATTERN_LABELS = {
     uk: {
         standard: "Стандарт", dots: "Точки", grid: "Сітка", stripes: "Смуги",
         waves: "Хвилі", hex: "Шестикутники", leopard: "Леопард", stars: "Зорі",
-        cracks: "Тріщини", diamonds: "Ромби", shards: "Уламки", spiral: "Спіраль", nacre: "Перламутр"
+        cracks: "Тріщини", diamonds: "Ромби", shards: "Уламки", spiral: "Спіраль", nacre: "Перламутр",
+        kitty: "Кітті"
     },
     en: {
         standard: "Standard", dots: "Dots", grid: "Grid", stripes: "Stripes",
         waves: "Waves", hex: "Hex", leopard: "Leopard", stars: "Stars",
-        cracks: "Cracks", diamonds: "Diamonds", shards: "Shards", spiral: "Spiral", nacre: "Nacre"
+        cracks: "Cracks", diamonds: "Diamonds", shards: "Shards", spiral: "Spiral", nacre: "Nacre",
+        kitty: "Kitty"
     }
 };
+
+/* ---------- Унікальні камені ----------
+   Кожен унікальний камінь існує в одному екземплярі й має власну назву,
+   опис і вигляд. Адмін видає його гравцю з профілю гравця. */
+export const UNIQUE_STONES = {
+    kitty: {
+        emoji: "🎀",
+        name: { uk: "Серце Кітті", en: "Kitty's Heart" },
+        description: {
+            uk: "Рожевий камінь із милою білою кицею з бантиком. Кажуть, він муркоче, коли власниця пише в чат. Існує лише один такий у світі.",
+            en: "A pink stone with a sweet white kitty wearing a bow. They say it purrs when its owner writes in chat. Only one exists in the whole world."
+        },
+        stone: {
+            pattern: "kitty",
+            baseMod: "shimmer",
+            patternMod: "wave",
+            primaryColor: "#ff8fc0",
+            secondaryColor: "#ffd1e6",
+            patternColors: ["#ff4f8f", "#ffffff", "#e01e63"],
+            hasGlow: true,
+            glowColor: "#ff5fa2"
+        }
+    }
+};
+
+const UNIQUE_KEY_RE = /^[a-z0-9_]{1,32}$/;
+const GIFT_NAME_RE = /^[a-zA-Z0-9_-]{3,20}$/;
+
+export const getUniqueDef = (stone) => (stone?.uniqueKey && UNIQUE_STONES[stone.uniqueKey]) || null;
+
+/** Опис унікального каменю на поточній мові або "". */
+export function getUniqueDescription(stone) {
+    const def = getUniqueDef(stone);
+    return def ? def.description[getLang()] || def.description.uk : "";
+}
+
+/** Створити унікальний камінь у форматі бази (для видачі адміном). */
+export function createUniqueStone(key, giftFor) {
+    const def = UNIQUE_STONES[key];
+    if (!def || !UNIQUE_KEY_RE.test(key)) return null;
+    const now = Date.now();
+    const stone = normalizeStone({
+        id: `u_${key}_${now.toString(36)}`,
+        rarity: "unique",
+        ...def.stone,
+        uniqueKey: key,
+        giftFor,
+        obtainedAt: now,
+        origin: "gift"
+    });
+    return serializeStone(stone);
+}
 
 /* ---------- Підписи ---------- */
 export const getRarityLabel = (rarity) => t(`rarity_${RARITIES[rarity] ? rarity : "common"}`);
@@ -180,13 +242,13 @@ function shiftedColor({ h, s, l }, extraShift = 0) {
 export const NEXT_RARITY = { common: "rare", rare: "epic", epic: "legendary", legendary: "mythic" };
 
 /** Очки рейтингу за камінь кожної рідкості. */
-export const RARITY_POINTS = { common: 1, rare: 4, epic: 15, legendary: 60, mythic: 300 };
+export const RARITY_POINTS = { common: 1, rare: 4, epic: 15, legendary: 60, mythic: 300, unique: 300 };
 
 export const getStoneScore = (stones) => stones.reduce((sum, s) => sum + (RARITY_POINTS[s.rarity] || 0), 0);
 
 /** forcedRarity — для Кузні: камінь гарантовано заданої рідкості. */
 export function generateStone(forcedRarity = null) {
-    const rarity = RARITIES[forcedRarity] ? forcedRarity : randomRarity();
+    const rarity = RARITIES[forcedRarity]?.weight ? forcedRarity : randomRarity();
     const pattern = pickRandom(PATTERNS_BY_RARITY[rarity]);
     const baseMod = pickRandom(BASE_MODS_BY_RARITY[rarity]);
     const patternMod = pattern === "standard" ? "solid" : pickRandom(PATTERN_MODS_BY_RARITY[rarity]);
@@ -233,6 +295,8 @@ export function serializeStone(stone, extra = {}) {
         origin: stone.origin || "dig",
         ...extra
     };
+    if (stone.uniqueKey) out.uniqueKey = stone.uniqueKey;
+    if (stone.giftFor) out.giftFor = stone.giftFor;
     // Поля нижче зберігаються лише для сумісності зі старими версіями клієнта.
     out.baseColors = getBaseColors(stone);
     out.name = getStoneName(stone);
@@ -242,7 +306,7 @@ export function serializeStone(stone, extra = {}) {
 /* ---------- Нормалізація та похідні дані ---------- */
 
 /** Звідки камінь: викопаний, викуваний у Кузні чи отриманий обміном. */
-const ORIGINS = ["dig", "merge", "trade"];
+const ORIGINS = ["dig", "merge", "trade", "gift"];
 
 /**
  * Перетворює сирі дані з бази на безпечний об'єкт каменю.
@@ -254,7 +318,10 @@ export function normalizeStone(raw, fallbackId = "") {
     if (!raw || typeof raw !== "object") return null;
 
     const rarity = RARITIES[raw.rarity] ? raw.rarity : "common";
-    const pattern = PATTERN_IDS.includes(raw.pattern) ? raw.pattern : "standard";
+    const uniqueKey = rarity === "unique" && UNIQUE_STONES[raw.uniqueKey] ? raw.uniqueKey : null;
+    // Унікальні патерни дозволені лише унікальним каменям.
+    const pattern = PATTERN_IDS.includes(raw.pattern) && (uniqueKey || !UNIQUE_PATTERNS.includes(raw.pattern))
+        ? raw.pattern : "standard";
     const baseMod = MOD_IDS.includes(raw.baseMod) ? raw.baseMod : "solid";
     const patternMod = pattern !== "standard" && MOD_IDS.includes(raw.patternMod) ? raw.patternMod : "solid";
 
@@ -279,7 +346,9 @@ export function normalizeStone(raw, fallbackId = "") {
         hasGlow: Boolean(raw.hasGlow && glowColor),
         glowColor,
         obtainedAt: Number(raw.obtainedAt) || 0,
-        origin: ORIGINS.includes(raw.origin) ? raw.origin : "dig"
+        origin: ORIGINS.includes(raw.origin) ? raw.origin : "dig",
+        uniqueKey,
+        giftFor: uniqueKey && GIFT_NAME_RE.test(raw.giftFor) ? raw.giftFor : null
     };
 }
 
@@ -303,6 +372,8 @@ export function getPatternColors(stone) {
 
 /** Назва каменю на поточній мові (рахується з кольорів, а не з бази). */
 export function getStoneName(stone) {
+    const def = getUniqueDef(stone);
+    if (def) return `${def.emoji} ${def.name[getLang()] || def.name.uk}`;
     const base = getBaseColors(stone).map(colorName).join(" → ");
     return `${base} · ${getPatternLabel(stone.pattern)}`;
 }
@@ -322,6 +393,9 @@ export function countByRarity(stones) {
     for (const s of stones) counts[s.rarity] = (counts[s.rarity] || 0) + 1;
     return counts;
 }
+
+/** Чи може камінь брати участь в обмінах і Кузні (іменні подарунки — ні). */
+export const isTransferable = (stone) => stone.rarity !== "unique";
 
 /** Шанс рідкості у відсотках (для таблиці шансів). */
 export function getRarityChance(rarity) {
